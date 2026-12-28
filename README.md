@@ -1,8 +1,14 @@
-# Tehillim — prototype v2
+# Tehillim — prototype v3
 
 A free, installable web app prototype for listening to Tehillim.
 
 ## Included
+- Combination dashboard home screen
+- Favorites stored on the phone
+- Chapter-number search
+- Share chapter link
+- Adjustable Hebrew text size
+- Sleep timer
 - Chapter picker for all 150 chapters
 - Sequential chapter ranges and custom queues
 - Hebrew (default) and JPS 1917 English text/audio selection
