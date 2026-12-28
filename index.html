@@ -1,207 +1,218 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#173d35">
-  <meta name="description" content="A simple, free Tehillim listening companion.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <title>Tehillim</title>
-  <style>
-    :root{color-scheme:light;--green:#173d35;--green2:#245b4e;--cream:#f7f5ef;--ink:#202923;--muted:#68736c;--line:#dce2dc;--white:#fff}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-    .app{max-width:720px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 18px calc(24px + env(safe-area-inset-bottom))}
-    header{padding:25px 4px 18px;display:flex;align-items:center;justify-content:space-between}
-    .brand{font-family:Georgia,serif;font-size:29px;color:var(--green);letter-spacing:.2px}
-    .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:99px}
-    .panel{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:20px;margin:10px 0;box-shadow:0 5px 20px #173d3508}
-    .chapterline{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    h1{font-family:Georgia,serif;font-size:27px;font-weight:600;color:var(--green);margin:0}
-    .sub{font-size:14px;color:var(--muted);margin-top:5px}
-    label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin-bottom:7px}
-    select,input{font:inherit;border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;color:var(--ink);width:100%}
-    .settings{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
-    .rangeval{font-variant-numeric:tabular-nums;font-weight:700;color:var(--green)}
-    input[type=range]{padding:0;accent-color:var(--green);border:0}
-    .versebox{min-height:175px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:22px 12px}
-    .versecount{font-size:13px;color:var(--muted);margin-bottom:15px}
-    .hebrew{font-family:"Noto Serif Hebrew","David","Times New Roman",serif;font-size:clamp(25px,6vw,35px);line-height:1.9;direction:rtl;text-align:center}
-    .english{font-family:Georgia,serif;font-size:22px;line-height:1.55}
-    .controls{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:10px;margin-top:16px}
-    button{border:0;border-radius:13px;padding:14px 10px;font:inherit;font-weight:700;cursor:pointer}
-    button:disabled{opacity:.4;cursor:not-allowed}
-    .primary{background:var(--green);color:white}
-    .secondary{background:#edf2ee;color:var(--green)}
-    .status{text-align:center;color:var(--muted);font-size:13px;min-height:20px;margin-top:14px}
-    .note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 2px 0}
-    .notice{background:#fff8e8;border:1px solid #ead8a9;color:#685322;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;margin-top:14px}
-    .hidden{display:none}
-    footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 0}
-    @media(max-width:420px){.settings{grid-template-columns:1fr}.panel{padding:17px}.controls{gap:7px}.controls button{font-size:14px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b32">
+<title>Tehillim — Psalms</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{--green:#173b32;--green2:#285747;--paper:#fbfaf6;--ink:#242923;--muted:#68736c;--line:#e1e5dd;--gold:#c49a50}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 20px;text-align:center}
+header h1{font-family:Georgia,serif;font-size:32px;font-weight:500;margin:0 0 4px}header p{margin:0;color:#dce8df;font-size:14px}
+main{max-width:760px;margin:auto;padding:16px 14px 48px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px #15291b08}
+h2{font-size:18px;margin:0 0 12px;color:var(--green)}
+label{display:block;font-size:13px;font-weight:650;color:#536058;margin:0 0 6px}
+select,input,button{font:inherit}
+select,input[type=number]{width:100%;border:1px solid #cbd4cc;border-radius:10px;padding:10px;background:#fff;color:var(--ink);min-height:42px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--green2);color:#fff;font-weight:650;cursor:pointer}
+button.secondary{background:#edf2ed;color:var(--green)}button.outline{background:white;color:var(--green);border:1px solid #b9c9bd}
+button:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:12px;color:var(--muted);line-height:1.45}
+#chapterGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:10px}
+.chapter{padding:8px 0;border:1px solid var(--line);background:#fff;color:#3e5147;border-radius:8px;font-size:13px}
+.chapter.selected{background:var(--green);color:white;border-color:var(--green)}
+#queue{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.qchip{background:#edf2ed;color:var(--green);border:1px solid #d5e0d7;padding:6px 9px;border-radius:20px;font-size:13px}
+.qchip button{padding:0 0 0 7px;background:transparent;color:#8a3f35}
+#now{font-size:13px;color:var(--muted);margin-bottom:10px}
+#verseHeb{font-family:"Noto Serif Hebrew","David",serif;font-size:28px;line-height:1.9;text-align:right;direction:rtl;margin:12px 0 8px}
+#verseEn{font-family:Georgia,serif;font-size:19px;line-height:1.55;margin:8px 0}
+#verseNum{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.controls button{padding:12px 4px}
+.progress{height:6px;border-radius:8px;background:#e8ece7;overflow:hidden;margin:10px 0}
+#bar{height:100%;width:0;background:var(--gold);transition:width .2s}
+.range{width:100%;accent-color:var(--green)}
+.status{padding:9px 11px;border-radius:9px;background:#f1f5f0;color:#425449;font-size:13px;margin-top:10px}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 12px 26px}
+@media(max-width:430px){#chapterGrid{grid-template-columns:repeat(8,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,1fr)}#verseHeb{font-size:25px}.row3{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
-<div class="app">
-  <header><div class="brand">Tehillim</div><div class="tag">Free listening companion</div></header>
-
-  <section class="panel">
-    <div class="chapterline">
-      <div><h1>Kapitel Chaf Gimmel</h1><div class="sub">Tehillim 23 · First prototype</div></div>
-      <div class="tag">6 pesukim</div>
-    </div>
-    <div class="settings">
-      <div>
-        <label for="language">Recitation language</label>
-        <select id="language"><option value="he">Hebrew</option><option value="en">English translation</option></select>
-      </div>
-      <div>
-        <label for="voice">Available phone voice</label>
-        <select id="voice"><option value="">Automatic voice selection</option></select>
-      </div>
-      <div>
-        <label for="rate">Speaking speed <span class="rangeval" id="rateVal">1.0×</span></label>
-        <input id="rate" type="range" min="0.75" max="1.2" step="0.05" value="1">
-      </div>
-      <div>
-        <label for="extra">Extra pause after each pasuk <span class="rangeval" id="extraVal">2 sec</span></label>
-        <input id="extra" type="range" min="0" max="10" step="1" value="2">
-      </div>
-    </div>
-    <p class="note">The pause is calculated as: <strong>time spent reciting that pasuk + your chosen extra time</strong>. The default is an additional 2 seconds.</p>
-    <div id="heWarning" class="notice hidden">Your phone/browser doesn't currently show a Hebrew speech voice. You can still view the Hebrew text, but Hebrew audio may not work until a Hebrew voice is installed on your device.</div>
-  </section>
-
-  <section class="panel versebox" aria-live="polite">
-    <div class="versecount" id="verseCount">Pasuk 1 of 6</div>
-    <div id="verseText" class="hebrew">יְהוָה רֹעִי לֹא אֶחְסָר׃</div>
-  </section>
-
-  <section class="panel">
-    <div class="controls">
-      <button class="secondary" id="previous" disabled>Previous</button>
-      <button class="primary" id="play">▶ Play</button>
-      <button class="secondary" id="next">Next</button>
-    </div>
-    <div class="controls" style="grid-template-columns:1fr 1fr">
-      <button class="secondary" id="restart">Start chapter over</button>
-      <button class="secondary" id="stop">Stop</button>
-    </div>
-    <div class="status" id="status">Ready when you are.</div>
-  </section>
-
-  <div class="notice" id="voiceNotice">Voice quality depends on the voices installed on the phone. This first version uses your device's built-in speech engine; it does not send your text to a paid voice service.</div>
-  <footer>Prototype · Kapitel 23 only · More chapters and queue controls come next</footer>
+<header><h1>תהילים · Tehillim</h1><p>A free chapter-by-chapter listening companion</p></header>
+<main>
+<section class="panel">
+<h2>Build your listening queue</h2>
+<div class="row">
+ <div><label for="startChapter">Start at kapitel</label><input id="startChapter" type="number" min="1" max="150" value="23"></div>
+ <div><label for="chapterCount">How many kapitlach?</label><select id="chapterCount"><option value="1">1 kapitel</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="150">To end of Sefer</option></select></div>
 </div>
+<button id="addRange" style="width:100%;margin-top:10px">Add chapter range</button>
+<p class="small">Or tap individual chapter numbers below to build a custom queue. Tap a number again to unselect it.</p>
+<div id="chapterGrid" aria-label="Choose chapters"></div>
+<div class="row" style="margin-top:10px"><button class="secondary" id="addSelected">Add selected chapters</button><button class="outline" id="clearSelected">Clear selections</button></div>
+<label style="margin-top:14px">Your queue</label>
+<div id="queue"><span class="small">Your queue is empty.</span></div>
+<div class="row"><button class="secondary" id="clearQueue">Clear queue</button><button id="playQueue">Play queue</button></div>
+</section>
+
+<section class="panel">
+<h2>Reading settings</h2>
+<div class="row">
+ <div><label for="language">Audio language</label><select id="language"><option value="he">Hebrew (default)</option><option value="en">English translation</option></select></div>
+ <div><label for="voice">Available phone voice</label><select id="voice"><option value="">Automatic voice</option></select></div>
+</div>
+<div style="margin-top:13px"><label for="speed">Speaking speed: <span id="speedLabel">1.0×</span></label><input class="range" id="speed" type="range" min=".7" max="1.2" step=".05" value="1"><div class="small">Slower or faster speech, depending on your phone's voice.</div></div>
+<div style="margin-top:13px"><label for="extraPause">Extra pause after each pasuk: <span id="pauseLabel">2 seconds</span></label><input class="range" id="extraPause" type="range" min="0" max="10" step="1" value="2"><div class="small">The app waits for the pasuk's speaking time, plus this additional interval, before continuing.</div></div>
+<div class="status">Hebrew pronunciation depends on the voice installed on your phone. This prototype uses your device's speech engine; it does not yet provide a dedicated traditional Ashkenazi or Sephardi reader.</div>
+</section>
+
+<section class="panel">
+<h2>Now listening</h2>
+<div id="now">Choose chapters and press Play queue.</div>
+<div class="progress"><div id="bar"></div></div>
+<div id="verseNum"></div>
+<div id="verseHeb" lang="he" dir="rtl">מִזְמוֹר לְדָוִד</div>
+<div id="verseEn" class="hidden"></div>
+<div class="controls">
+ <button class="secondary" id="previous">← Previous</button>
+ <button id="playPause">▶ Play</button>
+ <button class="secondary" id="next">Next →</button>
+ <button class="outline" id="stop">■ Stop</button>
+</div>
+<div id="message" class="status" role="status">Ready.</div>
+</section>
+<section class="panel">
+<h2>Progress</h2>
+<div id="progressText" class="small">No saved progress yet.</div>
+<button class="secondary" id="resume" style="width:100%;margin-top:9px">Resume saved progress</button>
+</section>
+</main>
+<footer>Text source: Sefaria · Hebrew: Tanach with Nikkud (Public Domain) · English: JPS 1917 (Public Domain). This is an independent project, not an official Sefaria app.</footer>
 <script>
-const verses = {
-  he: [
-    "יְהוָה רֹעִי לֹא אֶחְסָר׃",
-    "בִּנְאוֹת דֶּשֶׁא יַרְבִּיצֵנִי עַל־מֵי מְנֻחוֹת יְנַהֲלֵנִי׃",
-    "נַפְשִׁי יְשׁוֹבֵב יַנְחֵנִי בְמַעְגְּלֵי־צֶדֶק לְמַעַן שְׁמוֹ׃",
-    "גַּם כִּי־אֵלֵךְ בְּגֵיא צַלְמָוֶת לֹא־אִירָא רָע כִּי־אַתָּה עִמָּדִי שִׁבְטְךָ וּמִשְׁעַנְתֶּךָ הֵמָּה יְנַחֲמֻנִי׃",
-    "תַּעֲרֹךְ לְפָנַי שֻׁלְחָן נֶגֶד צֹרְרָי דִּשַּׁנְתָּ בַשֶּׁמֶן רֹאשִׁי כּוֹסִי רְוָיָה׃",
-    "אַךְ טוֹב וָחֶסֶד יִרְדְּפוּנִי כָּל־יְמֵי חַיָּי וְשַׁבְתִּי בְּבֵית־יְהוָה לְאֹרֶךְ יָמִים׃"
-  ],
-  en: [
-    "The LORD is my shepherd; I shall not want.",
-    "He maketh me to lie down in green pastures; He leadeth me beside the still waters.",
-    "He restoreth my soul; He guideth me in straight paths for His name's sake.",
-    "Yea, though I walk through the valley of the shadow of death, I will fear no evil; for Thou art with me; Thy rod and Thy staff, they comfort me.",
-    "Thou preparest a table before me in the presence of mine enemies; Thou hast anointed my head with oil; my cup runneth over.",
-    "Surely goodness and mercy shall follow me all the days of my life; and I will dwell in the house of the LORD for ever."
-  ]
-};
-const $ = id => document.getElementById(id);
-let index = 0, playing = false, paused = false, waiting = false, utterance = null, startedAt = 0, pauseTimer = null, pauseRemaining = 0, pauseStarted = 0, voices = [];
-const lang = () => $("language").value;
-function updateVerse(){
-  const list = verses[lang()];
-  $("verseText").textContent = list[index];
-  $("verseText").className = lang()==="he" ? "hebrew" : "english";
-  $("verseCount").textContent = `Pasuk ${index+1} of ${list.length}`;
-  $("previous").disabled = index===0;
-  $("next").disabled = index===list.length-1;
+const API='https://www.sefaria.org/api/v3/texts/';
+const HEB_VERSION='hebrew|Tanach with Nikkud';
+const ENG_VERSION='english|The Holy Scriptures: A New Translation (JPS 1917)';
+const $=id=>document.getElementById(id);
+let selected=new Set(), queue=[], chapterData={}, qIndex=0, verseIndex=0;
+let playing=false, paused=false, utterance=null, stopRequested=false, skipDirection=0, speechStart=0, currentDuration=0;
+let voices=[];
+const savedKey='tehillim_v2_state';
+
+function say(msg){$('message').textContent=msg}
+function saveState(){
+ const s={queue,qIndex,verseIndex,language:$('language').value,speed:$('speed').value,extraPause:$('extraPause').value};
+ try{localStorage.setItem(savedKey,JSON.stringify(s));}catch(e){}
+ $('progressText').textContent=queue.length?`Saved queue: ${queue.length} chapter(s). Current position: kapitel ${queue[qIndex]||'—'}, pasuk ${verseIndex+1}.`:'No saved progress yet.';
 }
-function setStatus(s){$("status").textContent=s}
-function loadVoices(){
-  voices = speechSynthesis.getVoices();
-  const chosenLang = lang()==="he" ? "he" : "en";
-  const matching = voices.filter(v => v.lang.toLowerCase().replace("_","-").startsWith(chosenLang));
-  $("voice").innerHTML = '<option value="">Automatic voice selection</option>';
-  matching.forEach((v,i)=>{
-    const o=document.createElement("option"); o.value=v.name; o.textContent=`${v.name} (${v.lang})`; $("voice").appendChild(o);
-  });
-  $("heWarning").classList.toggle("hidden", lang()!=="he" || matching.length>0);
+function loadState(){
+ try{const s=JSON.parse(localStorage.getItem(savedKey)||'null');if(!s)return;s.queue&& (queue=s.queue);qIndex=s.qIndex||0;verseIndex=s.verseIndex||0;if(s.language)$('language').value=s.language;if(s.speed)$('speed').value=s.speed;if(s.extraPause!==undefined)$('extraPause').value=s.extraPause;renderQueue();updateLabels();}catch(e){}
 }
-function cancelPlayback(){
-  clearTimeout(pauseTimer);
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
-  playing=false; paused=false; waiting=false; pauseRemaining=0; utterance=null;
-  $("play").textContent="▶ Play";
+function renderQueue(){
+ const box=$('queue');box.innerHTML='';
+ if(!queue.length){box.innerHTML='<span class="small">Your queue is empty.</span>';return}
+ queue.forEach((c,i)=>{const chip=document.createElement('span');chip.className='qchip';chip.textContent=`Kapitel ${c} `;const b=document.createElement('button');b.textContent='×';b.title='Remove';b.onclick=()=>{queue.splice(i,1);if(qIndex>=queue.length)qIndex=Math.max(0,queue.length-1);renderQueue();saveState()};chip.appendChild(b);box.appendChild(chip)});
 }
-function scheduleNext(ms){
-  clearTimeout(pauseTimer); pauseStarted=performance.now();
-  pauseTimer=setTimeout(()=>{
-    waiting=false; pauseRemaining=0;
-    if(!playing || paused)return;
-    index++;updateVerse();speakCurrent();
-  },Math.max(0,ms));
+function renderGrid(){const g=$('chapterGrid');g.innerHTML='';for(let i=1;i<=150;i++){const b=document.createElement('button');b.className='chapter';b.textContent=i;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(selected.has(i))selected.delete(i);else selected.add(i);b.classList.toggle('selected',selected.has(i));b.setAttribute('aria-pressed',String(selected.has(i)))};g.appendChild(b)}}
+function refreshGrid(){[...$('chapterGrid').children].forEach((b,i)=>{b.classList.toggle('selected',selected.has(i+1));b.setAttribute('aria-pressed',String(selected.has(i+1)))})}
+function updateLabels(){$('speedLabel').textContent=Number($('speed').value).toFixed(2).replace(/0$/,'')+'×';$('pauseLabel').textContent=$('extraPause').value+' seconds'}
+function addChapters(list){list.forEach(n=>{n=Number(n);if(n>=1&&n<=150&&!queue.includes(n))queue.push(n)});renderQueue();saveState()}
+$('addRange').onclick=()=>{let start=Math.max(1,Math.min(150,Number($('startChapter').value)||1));let count=Number($('chapterCount').value);let arr=[];for(let n=start;n<=Math.min(150,start+count-1);n++)arr.push(n);addChapters(arr);say(`Added ${arr.length} chapter(s).`)};
+$('addSelected').onclick=()=>{addChapters([...selected]);selected.clear();refreshGrid();say('Selected chapters added to queue.')};
+$('clearSelected').onclick=()=>{selected.clear();refreshGrid()};
+$('clearQueue').onclick=()=>{stopPlayback();queue=[];qIndex=0;verseIndex=0;renderQueue();saveState();say('Queue cleared.')};
+$('speed').oninput=()=>{updateLabels();saveState()};$('extraPause').oninput=()=>{updateLabels();saveState()};
+function getVoices(){voices=window.speechSynthesis? speechSynthesis.getVoices():[];const lang=$('language').value;const filtered=voices.filter(v=>lang==='he'?v.lang.toLowerCase().startsWith('he'):v.lang.toLowerCase().startsWith('en'));const sel=$('voice');const old=sel.value;sel.innerHTML='<option value="">Automatic voice</option>';filtered.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})`;sel.appendChild(o)});if(filtered.some(v=>v.name===old))sel.value=old}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=getVoices;getVoices()}
+$('language').onchange=()=>{getVoices();renderCurrent();saveState()};
+function extractText(data,lang){
+ if(data&&Array.isArray(data.versions)){const v=data.versions.find(x=>(x.language||'').toLowerCase().startsWith(lang==='he'?'he':'en'))||data.versions[0];return v&&v.text}
+ if(data&&Array.isArray(data.text))return data.text;
+ return null;
 }
-function speakCurrent(){
-  if(!("speechSynthesis" in window)){setStatus("This browser does not support built-in speech.");return;}
-  clearTimeout(pauseTimer);
-  speechSynthesis.cancel();
-  const text=verses[lang()][index];
-  utterance=new SpeechSynthesisUtterance(text);
-  const wanted=lang()==="he"?"he":"en";
-  const selected=$("voice").value;
-  const candidates=voices.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(wanted));
-  utterance.voice=selected ? voices.find(v=>v.name===selected) : (candidates[0]||null);
-  utterance.lang=utterance.voice ? utterance.voice.lang.replace("_","-") : (wanted==="he"?"he-IL":"en-US");
-  utterance.rate=Number($("rate").value);
-  utterance.onstart=()=>{startedAt=performance.now();setStatus(`Reciting pasuk ${index+1}…`);};
-  utterance.onend=()=>{
-    const spokenSeconds=Math.max(0,(performance.now()-startedAt)/1000);
-    const extra=Number($("extra").value);
-    const waitSeconds=spokenSeconds+extra;
-    if(index===verses[lang()].length-1){
-      playing=false;$("play").textContent="▶ Play";setStatus("Kapitel complete.");return;
-    }
-    waiting=true; pauseRemaining=waitSeconds*1000;
-    setStatus(`Pasuk finished. Pausing ${waitSeconds.toFixed(1)} seconds before the next pasuk…`);
-    scheduleNext(pauseRemaining);
-  };
-  utterance.onerror=(e)=>{
-    if(e.error!=="canceled" && e.error!=="interrupted"){playing=false;$("play").textContent="▶ Play";setStatus("The phone's speech engine couldn't read this pasuk. Try another voice.");}
-  };
-  speechSynthesis.speak(utterance);
+async function loadChapter(ch,lang){
+ const key=ch+'_'+lang;if(chapterData[key])return chapterData[key];
+ const ver=lang==='he'?HEB_VERSION:ENG_VERSION;
+ const url=API+'Psalms.'+ch+'?version='+encodeURIComponent(ver)+'&return_format=text_only';
+ const response=await fetch(url);if(!response.ok)throw new Error('Text service returned '+response.status);
+ const data=await response.json();let arr=extractText(data,lang);
+ if(!Array.isArray(arr))throw new Error('Could not read chapter '+ch+' from the text service.');
+ arr=arr.map(x=>typeof x==='string'?x:(x&&x.text)||'').filter(x=>x.trim());
+ chapterData[key]=arr;
+ try{localStorage.setItem('tehillim_cache_'+key,JSON.stringify(arr))}catch(e){}
+ return arr;
 }
-$("play").addEventListener("click",()=>{
-  if(playing && !paused){
-    paused=true;
-    if(waiting){clearTimeout(pauseTimer);pauseRemaining=Math.max(0,pauseRemaining-(performance.now()-pauseStarted));}
-    else speechSynthesis.pause();
-    $("play").textContent="▶ Resume";setStatus("Paused.");return;
-  }
-  if(playing && paused){
-    paused=false;$("play").textContent="Ⅱ Pause";
-    if(waiting){scheduleNext(pauseRemaining);setStatus("Resuming pause…");}else speechSynthesis.resume();
-    return;
-  }
-  playing=true;paused=false;$("play").textContent="Ⅱ Pause";speakCurrent();
-});
-$("stop").addEventListener("click",()=>{cancelPlayback();setStatus("Stopped.");});
-$("next").addEventListener("click",()=>{cancelPlayback();index=Math.min(index+1,verses[lang()].length-1);updateVerse();setStatus("Ready.");});
-$("previous").addEventListener("click",()=>{cancelPlayback();index=Math.max(index-1,0);updateVerse();setStatus("Ready.");});
-$("restart").addEventListener("click",()=>{cancelPlayback();index=0;updateVerse();setStatus("Back at the beginning.");});
-$("language").addEventListener("change",()=>{cancelPlayback();index=0;loadVoices();updateVerse();setStatus("Language changed.");});
-$("rate").addEventListener("input",()=>{$("rateVal").textContent=Number($("rate").value).toFixed(2).replace(/0$/,"")+"×";});
-$("extra").addEventListener("input",()=>{$("extraVal").textContent=$("extra").value+" sec";});
-if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}else{setStatus("Speech playback is not supported in this browser.");}
-updateVerse();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+function cachedChapter(ch,lang){try{return JSON.parse(localStorage.getItem('tehillim_cache_'+ch+'_'+lang)||'null')}catch(e){return null}}
+async function getChapter(ch,lang){try{return await loadChapter(ch,lang)}catch(e){const c=cachedChapter(ch,lang);if(c)return c;throw e}}
+function currentChapter(){return queue[qIndex]}
+function currentVerses(){const ch=currentChapter();return chapterData[ch+'_'+$('language').value]||[]}
+function renderCurrent(){
+ const ch=currentChapter();if(!ch){$('now').textContent='Choose chapters and press Play queue.';return}
+ const lang=$('language').value;const arr=currentVerses();const v=arr[verseIndex]||'';
+ $('now').textContent=`Kapitel ${ch} · ${qIndex+1} of ${queue.length} in queue`;
+ $('verseNum').textContent=arr.length?`PASUK ${verseIndex+1} OF ${arr.length}`:'';
+ if(lang==='he'){$('verseHeb').textContent=v||'Loading…';$('verseHeb').classList.remove('hidden');$('verseEn').classList.add('hidden')}
+ else{$('verseEn').textContent=v||'Loading…';$('verseEn').classList.remove('hidden');$('verseHeb').classList.add('hidden')}
+ $('bar').style.width=arr.length?`${100*(verseIndex+1)/arr.length}%`:'0%';
+}
+function speakText(text,lang){
+ return new Promise(resolve=>{
+  if(!window.speechSynthesis){say('Speech playback is not supported by this browser.');resolve(0);return}
+  const u=new SpeechSynthesisUtterance(text);utterance=u;u.lang=lang==='he'?'he-IL':'en-US';u.rate=Number($('speed').value);
+  const chosen=voices.find(v=>v.name===$('voice').value);if(chosen)u.voice=chosen;
+  u.onstart=()=>{speechStart=performance.now();say('Reading…')};
+  u.onend=()=>{currentDuration=Math.max(0,(performance.now()-speechStart)/1000);utterance=null;resolve(currentDuration)};
+  u.onerror=()=>{utterance=null;resolve(Math.max(0,(performance.now()-speechStart)/1000))};
+  speechSynthesis.speak(u);
+ });
+}
+function speechSafeHebrew(t){
+ // Keep the displayed text unchanged; give the speech engine a conventional spoken form for the Divine Name.
+ return t.replace(/י[ְֱֲִֵֶַָֹֻּֿׁׂ]*ה[ְֱֲִֵֶַָֹֻּֿׁׂ]*ו[ְֱֲִֵֶַָֹֻּֿׁׂ]*ה[ְֱֲִֵֶַָֹֻּֿׁׂ]*/gu,'אֲדֹנָי');
+}
+async function waitActive(ms){
+ const end=Date.now()+ms;while(Date.now()<end&&!stopRequested){while(paused&&!stopRequested)await new Promise(r=>setTimeout(r,150));await new Promise(r=>setTimeout(r,100))}
+}
+async function playLoop(){
+ if(!queue.length){say('Add at least one chapter to your queue first.');return}
+ if(!window.speechSynthesis){say('This browser does not support speech playback.');return}
+ playing=true;paused=false;stopRequested=false;$('playPause').textContent='Ⅱ Pause';
+ while(!stopRequested&&qIndex<queue.length){
+  const ch=currentChapter(),lang=$('language').value;
+  let arr;try{arr=await getChapter(ch,lang)}catch(e){say('Could not load chapter '+ch+'. Check your internet connection and try again.');playing=false;$('playPause').textContent='▶ Play';return}
+  if(!arr.length){say('No verses were returned for chapter '+ch+'.');break}
+  if(verseIndex>=arr.length){verseIndex=0;qIndex++;saveState();continue}
+  renderCurrent();
+  while(paused&&!stopRequested)await new Promise(r=>setTimeout(r,150));
+  const raw=arr[verseIndex];const spoken=lang==='he'?speechSafeHebrew(raw):raw;
+  const duration=await speakText(spoken,lang);
+  if(stopRequested)break;
+  if(skipDirection!==0){if(skipDirection>0)verseIndex++;else verseIndex=Math.max(0,verseIndex-1);skipDirection=0;saveState();continue}
+  const extra=Number($('extraPause').value);
+  await waitActive((duration+extra)*1000);
+  if(stopRequested)break;
+  verseIndex++;
+  if(verseIndex>=arr.length){verseIndex=0;qIndex++}
+  saveState();
+ }
+ playing=false;paused=false;utterance=null;$('playPause').textContent='▶ Play';
+ if(qIndex>=queue.length&&!stopRequested){qIndex=Math.max(0,queue.length-1);verseIndex=0;say('Queue complete.');}
+ else if(stopRequested)say('Stopped. Your position has been saved.');
+ renderCurrent();saveState();
+}
+function stopPlayback(){stopRequested=true;paused=false;if(window.speechSynthesis)speechSynthesis.cancel();playing=false;utterance=null;$('playPause').textContent='▶ Play'}
+$('playQueue').onclick=()=>{stopPlayback();qIndex=0;verseIndex=0;playLoop()};
+$('playPause').onclick=()=>{if(!playing){playLoop();return}if(!paused){paused=true;if(speechSynthesis)speechSynthesis.pause();$('playPause').textContent='▶ Resume';say('Paused.')}else{paused=false;if(speechSynthesis)speechSynthesis.resume();$('playPause').textContent='Ⅱ Pause';say('Resuming…')}};
+$('stop').onclick=()=>{stopPlayback();saveState()};
+$('next').onclick=()=>{if(playing){skipDirection=1;if(speechSynthesis)speechSynthesis.cancel()}else{verseIndex++;renderCurrent();saveState()}};
+$('previous').onclick=()=>{if(playing){skipDirection=-1;if(speechSynthesis)speechSynthesis.cancel()}else{verseIndex=Math.max(0,verseIndex-1);renderCurrent();saveState()}};
+$('resume').onclick=()=>{if(!queue.length){say('There is no saved queue yet.');return}stopPlayback();playLoop()};
+loadState();renderGrid();renderQueue();updateLabels();renderCurrent();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
-</body>
-</html>
+</body></html>

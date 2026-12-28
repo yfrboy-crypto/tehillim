@@ -1,29 +1,28 @@
-# Tehillim — prototype v1
+# Tehillim — prototype v2
 
-This is a first phone-friendly Progressive Web App prototype. It currently contains **Kapitel 23 only**.
+A free, installable web app prototype for listening to Tehillim.
 
-## Features
-- Hebrew and English (JPS 1917 wording for Psalm 23).
-- Uses the phone/browser's built-in speech synthesis. No paid voice API.
-- Verse-by-verse playback.
-- Default pause is measured recitation duration **plus 2 seconds**.
-- Adjustable extra pause (0–10 seconds), speed, voice selection, next/previous, restart and stop.
-- Basic offline shell via service worker.
+## Included
+- Chapter picker for all 150 chapters
+- Sequential chapter ranges and custom queues
+- Hebrew (default) and JPS 1917 English text/audio selection
+- Speech speed and additional pause controls
+- Pause/resume, previous/next verse, stop, and saved queue/progress
+- Local cache for previously loaded chapters
+- PWA manifest and service worker
+
+## Text sources
+- Hebrew: Sefaria, `Tanach with Nikkud` (Public Domain)
+- English: Sefaria, `The Holy Scriptures: A New Translation (JPS 1917)` (Public Domain)
+- Sefaria API documentation: https://developers.sefaria.org/reference/get-v3-texts
+- Sefaria licensing guidance: https://developers.sefaria.org/docs/usage-of-our-name-and-logo
 
 ## Important limitations
-- The exact voice depends on the phone's installed speech engines. A Hebrew voice may need to be installed in Android settings.
-- Browser speech synthesis is not guaranteed to continue reliably with the screen locked or while another app is active. Background playback must be tested on real devices.
-- This is not yet the complete 150-chapter library and does not yet include custom queues.
-- Hebrew divine-name pronunciation varies by device voice; review carefully before public release.
-- The English text is the public-domain JPS 1917 translation excerpt for Psalm 23.
-- This project is not affiliated with Sefaria or Chabad.
+- Audio uses the speech voices installed on the visitor's device. It is not yet a dedicated traditional Ashkenazi or Sephardi recording.
+- Browser speech synthesis and background/screen-off playback vary by device and browser and need real-phone testing.
+- Previously loaded chapters may be cached locally; first-time chapter loading requires internet access.
+- The speech text substitutes the Divine Name with a spoken form while keeping the displayed Hebrew unchanged. This is a first-pass rule and needs review before public launch.
+- This is a prototype, not yet a fully verified production release.
 
-## Run locally
-A PWA service worker requires HTTPS or localhost. For a quick test, open `index.html` directly; speech playback should work, but installation/offline caching will not. For installation, deploy the files to an HTTPS static host such as Cloudflare Pages or GitHub Pages.
-
-## Next milestones
-1. Test Hebrew voice on the user's Android phone.
-2. Confirm text/version and licensing for the complete Hebrew and English corpus.
-3. Add all 150 chapters and chapter queue builder.
-4. Improve background playback and resumability.
-5. Replace device TTS with licensed human recordings when available.
+## Deploy
+Upload `index.html`, `manifest.webmanifest`, `sw.js`, `README.md`, and the `icons/` folder to the repository root. Enable GitHub Pages from `main` / root.
