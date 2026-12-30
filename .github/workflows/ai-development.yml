@@ -151,6 +151,14 @@ jobs:
               target=pathlib.Path(path)
               old=target.read_text(errors="replace")
               if old==content: continue
+              # Reject suspiciously truncated replacements. Model context can
+              # omit the tail of a long source file; never turn that into a
+              # near-total deletion in an unattended proposal.
+              if len(content) < max(500, int(len(old)*0.65)):
+                  msg="NO MATERIAL CHANGE: rejected a replacement that was substantially shorter than the existing file ("+path+")."
+                  print(msg)
+                  open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n")
+                  sys.exit(0)
               target.write_text(content)
               changed.append(path)
           if not changed:
@@ -190,7 +198,11 @@ jobs:
           title=str(proposal.get("title","Focused project improvement"))[:120]
           summary=str(proposal.get("summary","A focused improvement generated and validated by the scheduled development workflow."))
           body_text="## Proposed improvement\n"+summary+"\n\n## Changed files\n"+"\n".join("- `"+p+"`" for p in changed)+"\n\n## Validation\n- JavaScript syntax checks passed for changed JS/HTML files.\n- Existing Python unit tests were run when present.\n- This is a **draft** for human review. It is not automatically merged or deployed.\n\nPlease manually review behavior, accessibility, content accuracy, and tests before merging."
-          pr=request(api+"/pulls","POST",{"title":title,"head":branch,"base":"main","body":body_text,"draft":True})
-          summary_out="Created draft PR: "+pr["html_url"]+"\n\nChanged: "+", ".join(changed)+"\nTests: syntax checks passed; Python unit tests run if present."
+          try:
+              pr=request(api+"/pulls","POST",{"title":title,"head":branch,"base":"main","body":body_text,"draft":True})
+              summary_out="Created draft PR: "+pr["html_url"]+"\n\nChanged: "+", ".join(changed)+"\nTests: syntax checks passed; Python unit tests run if present."
+          except urllib.error.HTTPError as e:
+              if e.code != 403: raise
+              summary_out="Changes were pushed to "+branch+" but GitHub Actions was not permitted to open a pull request. Enable 'Allow GitHub Actions to create and approve pull requests' in repository Settings > Actions > General, then open a draft PR from the branch.\n\nChanged: "+", ".join(changed)
           print(summary_out); open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(summary_out+"\n")
           PY
