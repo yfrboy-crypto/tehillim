@@ -1,6 +1,9 @@
 name: AI Development Cycle (reviewable PRs)
 
 on:
+  push:
+    paths:
+      - '.github/workflows/ai-development.yml'
   schedule:
     - cron: "17,47 * * * *"
   workflow_dispatch:
