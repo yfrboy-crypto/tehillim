@@ -107,11 +107,17 @@ jobs:
                   from json_repair import repair_json
               proposal=json.loads(repair_json(candidate, return_objects=False))
           if isinstance(proposal,list):
-              objects=[item for item in proposal if isinstance(item,dict) and ("files" in item or "title" in item)]
-              if len(objects)==1:
+              # Accept a single wrapped proposal, or a direct array of file-change objects.
+              # Multiple competing proposal objects remain rejected to avoid guessing.
+              objects=[item for item in proposal if isinstance(item,dict) and ("files" in item or "title" in item or "summary" in item)]
+              if len(proposal)==1 and isinstance(proposal[0],dict):
+                  proposal=proposal[0]
+              elif len(objects)==1:
                   proposal=objects[0]
+              elif proposal and all(isinstance(item,dict) and isinstance(item.get("path"),str) and isinstance(item.get("content"),str) for item in proposal):
+                  proposal={"title":"Focused AI improvement","summary":"AI returned the file changes as a top-level array; normalized without changing file contents.","files":proposal}
               else:
-                  raise SystemExit("AI response contained an ambiguous JSON array; no code was changed.")
+                  raise SystemExit("AI returned multiple or unsupported proposal objects; no code was changed.")
           if not isinstance(proposal,dict):
               raise SystemExit("AI response was not a JSON object; no code was changed.")
           files=proposal.get("files",[])
