@@ -81,7 +81,10 @@ jobs:
           for name in candidates:
               try: content=pathlib.Path(name).read_text(errors="replace")
               except Exception: continue
-              if len(content)>10000: content=content[:10000]+"\n/* excerpt truncated for review */"
+              # Never ask the model to rewrite an incomplete source excerpt.
+              # Oversized files are excluded rather than truncated.
+              if len(content)>10000:
+                  continue
               block="\n\n--- FILE: "+name+" ---\n"+content
               if total+len(block)>18000: continue
               blocks.append(block); allowed.append(name); total+=len(block)
@@ -140,14 +143,18 @@ jobs:
           if not files:
               msg="NO MATERIAL CHANGE: "+str(proposal.get("summary","No safe improvement identified."))
               print(msg); open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n"); sys.exit(0)
-          if len(files)>2: raise SystemExit("Rejected: proposal changes more than two files.")
+          if len(files)>2:
+              msg="NO MATERIAL CHANGE: rejected a proposal touching more than two files; no changes were made."
+              print(msg); open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n"); sys.exit(0)
           changed=[]
           for item in files:
               path=item.get("path","")
               if path not in allowed or path.startswith(".github/") or ".." in pathlib.PurePosixPath(path).parts:
                   raise SystemExit("Rejected unsafe or unreviewed path: "+repr(path))
               content=item.get("content")
-              if not isinstance(content,str) or len(content)>40000: raise SystemExit("Rejected invalid/oversized file content.")
+              if not isinstance(content,str) or len(content)>40000:
+                  msg="NO MATERIAL CHANGE: rejected invalid or oversized file content; no changes were made."
+                  print(msg); open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n"); sys.exit(0)
               target=pathlib.Path(path)
               old=target.read_text(errors="replace")
               if old==content: continue
