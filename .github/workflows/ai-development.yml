@@ -36,6 +36,8 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "Cloudflare AI credentials are missing; no code was changed."
           fi
+      - name: Install resilient JSON parser
+        run: python -m pip install --quiet json-repair
       - name: Generate, validate, and propose one focused improvement
         if: steps.creds.outputs.ready == 'true'
         env:
@@ -92,7 +94,26 @@ jobs:
           raw=re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$","",raw,flags=re.I)
           start,end=raw.find("{"),raw.rfind("}")
           if start<0 or end<=start: raise SystemExit("AI did not return parseable JSON; no change made.")
-          proposal=json.loads(raw[start:end+1])
+          # Cloudflare models may return an object, a one-item array, or imperfect JSON.
+          # Normalize these shapes before accessing proposal fields; never apply an ambiguous response.
+          candidate=raw[start:end+1]
+          try:
+              proposal=json.loads(candidate)
+          except json.JSONDecodeError:
+              try:
+                  from json_repair import repair_json
+              except ImportError:
+                  subprocess.run([sys.executable,"-m","pip","install","--quiet","json-repair"],check=True)
+                  from json_repair import repair_json
+              proposal=json.loads(repair_json(candidate, return_objects=False))
+          if isinstance(proposal,list):
+              objects=[item for item in proposal if isinstance(item,dict) and ("files" in item or "title" in item)]
+              if len(objects)==1:
+                  proposal=objects[0]
+              else:
+                  raise SystemExit("AI response contained an ambiguous JSON array; no code was changed.")
+          if not isinstance(proposal,dict):
+              raise SystemExit("AI response was not a JSON object; no code was changed.")
           files=proposal.get("files",[])
           if not files:
               msg="NO MATERIAL CHANGE: "+str(proposal.get("summary","No safe improvement identified."))
