@@ -51,6 +51,7 @@ jobs:
         run: |
           python - <<'PY'
           import os, sys, json, pathlib, subprocess, urllib.request, datetime, re
+          from json_repair import repair_json
           repo=os.environ["GITHUB_REPOSITORY"]
           token=os.environ["GH_TOKEN"]
           api="https://api.github.com/repos/"+repo
@@ -101,11 +102,17 @@ jobs:
           # a direct file-change array or as multiple JSON objects. Only a single
           # unambiguous proposal is eligible to change code; ambiguous output is a
           # successful no-op, not a failed workflow.
-          candidate=raw
+          candidate=raw.strip()
+          if not candidate:
+              msg="NO MATERIAL CHANGE: AI returned an empty response; no files were changed."
+              print(msg)
+              open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n")
+              sys.exit(0)
           try:
               proposal=json.loads(candidate)
           except json.JSONDecodeError:
-              proposal=json.loads(repair_json(candidate, return_objects=True))
+              repaired=repair_json(candidate, return_objects=True)
+              proposal=json.loads(repaired) if isinstance(repaired,str) else repaired
           if isinstance(proposal,list):
               if len(proposal)==1 and isinstance(proposal[0],dict):
                   proposal=proposal[0]
