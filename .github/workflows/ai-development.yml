@@ -134,6 +134,8 @@ jobs:
               msg="NO MATERIAL CHANGE: "+str(proposal.get("summary","No safe improvement identified."))
               print(msg); open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n"); sys.exit(0)
           if len(files)>2: raise SystemExit("Rejected: proposal changes more than two files.")
+          if any(not isinstance(item,dict) for item in files): raise SystemExit("Rejected: malformed file entry.")
+          if not isinstance(proposal.get("title","Focused project improvement"),str) or not isinstance(proposal.get("summary",""),str): raise SystemExit("Rejected: title and summary must be text.")
           changed=[]
           for item in files:
               path=item.get("path","")
