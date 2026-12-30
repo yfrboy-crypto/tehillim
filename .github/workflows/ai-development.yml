@@ -161,9 +161,18 @@ jobs:
           if not changed:
               msg="NO MATERIAL CHANGE: AI proposed no actual file difference."
               print(msg); open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n"); sys.exit(0)
+          # Failed proposal checks are recorded as safe rejections, not infrastructure failures.
+          def validate(command,label):
+              result=subprocess.run(command,text=True,capture_output=True)
+              if result.returncode:
+                  details=((result.stdout or "")+"\n"+(result.stderr or "")).strip().splitlines()
+                  excerpt="\n".join(details[-12:])
+                  msg="NO MATERIAL CHANGE: proposal failed "+label+"; no files were pushed or proposed."
+                  if excerpt: msg+="\n"+excerpt
+                  print(msg); open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n"); sys.exit(0)
           # Run syntax checks on changed JavaScript and embedded scripts in changed HTML.
           for path in changed:
-              if path.endswith((".js",".mjs")): subprocess.run(["node","--check",path],check=True)
+              if path.endswith((".js",".mjs")): validate(["node","--check",path],"JavaScript syntax check for "+path)
               if path.endswith(".html"):
                   from html.parser import HTMLParser
                   class Scripts(HTMLParser):
@@ -180,10 +189,10 @@ jobs:
                   parser=Scripts(); parser.feed(pathlib.Path(path).read_text())
                   for i,script in enumerate(parser.all):
                       tmp=pathlib.Path("/tmp/inline-"+str(i)+".js"); tmp.write_text(script)
-                      subprocess.run(["node","--check",str(tmp)],check=True)
+                      validate(["node","--check",str(tmp)],"embedded JavaScript syntax check in "+path)
           # Run repository's existing Python unit tests if present.
           if pathlib.Path("tests").is_dir() and any(pathlib.Path("tests").glob("test*.py")):
-              subprocess.run([sys.executable,"-m","unittest","discover","-s","tests","-v"],check=True)
+              validate([sys.executable,"-m","unittest","discover","-s","tests","-v"],"Python unit tests")
           # Only a successful validation can become a draft PR.
           subprocess.run(["git","config","user.name","github-actions[bot]"],check=True)
           subprocess.run(["git","config","user.email","41898282+github-actions[bot]@users.noreply.github.com"],check=True)
