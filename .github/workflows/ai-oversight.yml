@@ -1,0 +1,67 @@
+name: Tehillim Daily AI Oversight
+
+on:
+  schedule:
+    - cron: '37 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ai-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Cloudflare credentials
+        id: creds
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$ACCOUNT" ] && [ -n "$TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare secrets missing; AI review skipped."
+          fi
+      - name: Generate AI oversight report
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT_FOCUS: 'Free mobile-first Tehillim listening PWA. Prioritize all 150 chapters, source accuracy, Hebrew/English display, audio controls, queue/progress, mobile usability and privacy. Never invent or alter sacred text.'
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, subprocess, urllib.request, datetime
+          paths=subprocess.check_output(['git','ls-files'],text=True).splitlines()
+          allowed={'.js','.mjs','.ts','.tsx','.jsx','.py','.html','.css','.md','.json','.yml','.yaml'}
+          blocks=[]; size=0
+          for name in paths:
+              p=pathlib.Path(name)
+              if p.suffix.lower() not in allowed or any(x in name for x in ['node_modules/','dist/','build/','.lock']): continue
+              try: s=p.read_text(errors='replace')
+              except Exception: continue
+              s=s[:3500]
+              block='\n--- '+name+' ---\n'+s+'\n'
+              if size+len(block)>14000: break
+              blocks.append(block); size+=len(block)
+          prompt='''Act as a careful senior engineer performing an oversight review.\nProject priorities: '''+os.environ['PROJECT_FOCUS']+'''\nReview the supplied repository excerpts. Identify concrete defects, reliability risks, accessibility/usability gaps, security/privacy issues, and the three highest-value next improvements. Do not invent facts or claim you executed tests. Distinguish confirmed issues from hypotheses. Give file paths and practical next steps. Do not suggest paid services unless essential. Return concise Markdown.\nRepository excerpts:\n'''+''.join(blocks)
+          body=json.dumps({'prompt':prompt,'max_tokens':1200,'temperature':0.2}).encode()
+          url='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/ai/run/@cf/meta/llama-3.1-8b-instruct'
+          req=urllib.request.Request(url,data=body,headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN'],'Content-Type':'application/json'},method='POST')
+          with urllib.request.urlopen(req,timeout=90) as response: data=json.loads(response.read())
+          if not data.get('success'): raise SystemExit('Cloudflare AI error: '+json.dumps(data.get('errors',[]))[:1000])
+          report=data.get('result',{}).get('response','No report returned.')
+          header='# Tehillim — Daily AI Oversight\n\nGenerated: '+datetime.datetime.now(datetime.timezone.utc).isoformat()+'\n\n'+ 'Review is advisory; the model has not run the app or verified live behavior.\n\n'
+          pathlib.Path('ai-oversight-report.md').write_text(header+report+'\n')
+          print(report)
+          PY
+      - name: Upload oversight report
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tehillim-ai-oversight
+          path: ai-oversight-report.md
+          retention-days: 14
