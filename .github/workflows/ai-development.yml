@@ -94,32 +94,38 @@ jobs:
           raw=re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$","",raw,flags=re.I)
           start,end=raw.find("{"),raw.rfind("}")
           if start<0 or end<=start: raise SystemExit("AI did not return parseable JSON; no change made.")
-          # Cloudflare models may return an object, a one-item array, or imperfect JSON.
-          # Normalize these shapes before accessing proposal fields; never apply an ambiguous response.
-          candidate=raw[start:end+1]
+          # Normalize the model response conservatively. Some model responses arrive as
+          # a direct file-change array or as multiple JSON objects. Only a single
+          # unambiguous proposal is eligible to change code; ambiguous output is a
+          # successful no-op, not a failed workflow.
+          candidate=raw
           try:
               proposal=json.loads(candidate)
           except json.JSONDecodeError:
-              try:
-                  from json_repair import repair_json
-              except ImportError:
-                  subprocess.run([sys.executable,"-m","pip","install","--quiet","json-repair"],check=True)
-                  from json_repair import repair_json
-              proposal=json.loads(repair_json(candidate, return_objects=False))
+              proposal=json.loads(repair_json(candidate, return_objects=True))
           if isinstance(proposal,list):
-              # Accept a single wrapped proposal, or a direct array of file-change objects.
-              # Multiple competing proposal objects remain rejected to avoid guessing.
-              objects=[item for item in proposal if isinstance(item,dict) and ("files" in item or "title" in item or "summary" in item)]
               if len(proposal)==1 and isinstance(proposal[0],dict):
                   proposal=proposal[0]
-              elif len(objects)==1:
-                  proposal=objects[0]
-              elif proposal and all(isinstance(item,dict) and isinstance(item.get("path"),str) and isinstance(item.get("content"),str) for item in proposal):
-                  proposal={"title":"Focused AI improvement","summary":"AI returned the file changes as a top-level array; normalized without changing file contents.","files":proposal}
               else:
-                  raise SystemExit("AI returned multiple or unsupported proposal objects; no code was changed.")
+                  wrapped=[item for item in proposal if isinstance(item,dict) and isinstance(item.get("files"),list)]
+                  direct_files=bool(proposal) and all(
+                      isinstance(item,dict) and isinstance(item.get("path"),str) and isinstance(item.get("content"),str)
+                      for item in proposal
+                  )
+                  if len(wrapped)==1:
+                      proposal=wrapped[0]
+                  elif direct_files:
+                      proposal={"title":"Focused AI improvement","summary":"Normalized a direct array of file changes returned by the model.","files":proposal}
+                  else:
+                      msg="NO MATERIAL CHANGE: model returned multiple or unsupported proposal objects; safely skipped without editing code."
+                      print(msg)
+                      open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n")
+                      sys.exit(0)
           if not isinstance(proposal,dict):
-              raise SystemExit("AI response was not a JSON object; no code was changed.")
+              msg="NO MATERIAL CHANGE: model response was not a single JSON proposal; safely skipped."
+              print(msg)
+              open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(msg+"\n")
+              sys.exit(0)
           files=proposal.get("files",[])
           if not files:
               msg="NO MATERIAL CHANGE: "+str(proposal.get("summary","No safe improvement identified."))
