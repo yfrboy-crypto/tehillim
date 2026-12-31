@@ -2,9 +2,11 @@ name: Tehillim Continuous Quality Checks
 
 on:
   schedule:
-    - cron: '5,35 * * * *'
+    - cron: '35 6 * * *'
   workflow_dispatch:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
 
 permissions:
@@ -49,5 +51,11 @@ jobs:
           test -s manifest.webmanifest
           test -s sw.js
           test -d icons
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test the player, shared links and app updates in a browser
+        run: node tests/app.test.cjs
       - name: Report scope
-        run: echo 'Checks validate source syntax and core PWA assets; real-device audio/background playback still needs device testing.'
+        run: echo 'Checks validate source syntax, core PWA assets, and the player with stand-in text and voice; real-device audio/background playback still needs device testing.'
