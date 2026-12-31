@@ -5,6 +5,11 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
  if(u.origin===location.origin){
-  e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match('./index.html'))));
+  e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{const copy=r.clone();
+   // Cache audio files to improve offline experience
+   if (r.headers.get('Content-Type') === 'audio/mp3') {
+     caches.open(CACHE).then(c => c.put(e.request, copy));
+   }
+   return r}).catch(()=>caches.match('./index.html'))));
  }
 });
