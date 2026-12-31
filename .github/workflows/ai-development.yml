@@ -1,8 +1,6 @@
 name: AI Development Cycle (reviewable PRs)
 
 on:
-  schedule:
-    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
