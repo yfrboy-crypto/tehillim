@@ -137,7 +137,21 @@ function saveState(){
  $('progressText').textContent=queue.length?`Saved queue: ${queue.length} chapter(s). Current position: kapitel ${queue[qIndex]||'—'}, pasuk ${verseIndex+1}.`:'No saved progress yet.';
 }
 function loadState(){
- try{const s=JSON.parse(localStorage.getItem(savedKey)||'null');if(!s)return;s.queue&& (queue=s.queue);qIndex=s.qIndex||0;verseIndex=s.verseIndex||0;if(s.language)$('language').value=s.language;if(s.speed)$('speed').value=s.speed;if(s.extraPause!==undefined)$('extraPause').value=s.extraPause;renderQueue();updateLabels();}catch(e){}
+ try{
+  const s=JSON.parse(localStorage.getItem(savedKey)||'null');
+  if(!s||typeof s!=='object')return;
+  // Treat saved browser storage as untrusted: old or malformed state must never
+  // leave the player pointing at a nonexistent chapter or invalid position.
+  if(Array.isArray(s.queue)){
+   queue=[...new Set(s.queue.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=150))];
+  }
+  qIndex=queue.length?Math.max(0,Math.min(queue.length-1,Number.isInteger(Number(s.qIndex))?Number(s.qIndex):0)):0;
+  verseIndex=Math.max(0,Number.isInteger(Number(s.verseIndex))?Number(s.verseIndex):0);
+  if(s.language==='he'||s.language==='en')$('language').value=s.language;
+  if(Number.isFinite(Number(s.speed)))$('speed').value=String(Math.max(.7,Math.min(1.2,Number(s.speed))));
+  if(Number.isFinite(Number(s.extraPause)))$('extraPause').value=String(Math.max(0,Math.min(10,Number(s.extraPause))));
+  renderQueue();updateLabels();
+ }catch(e){queue=[];qIndex=0;verseIndex=0}
 }
 function renderQueue(){
  const box=$('queue');box.innerHTML='';
@@ -244,7 +258,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 // Version 3: home, favorites, search, share, text sizing, sleep timer.
 const favKey='tehillim_v3_favorites';
 let favorites=[];
-try{favorites=JSON.parse(localStorage.getItem(favKey)||'[]')}catch(e){favorites=[]}
+try{
+ const stored=JSON.parse(localStorage.getItem(favKey)||'[]');
+ favorites=Array.isArray(stored)?[...new Set(stored.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=150))].sort((a,b)=>a-b):[];
+}catch(e){favorites=[]}
 let sleepHandle=null;
 function saveFavorites(){try{localStorage.setItem(favKey,JSON.stringify(favorites))}catch(e){};renderFavorites()}
 function renderFavorites(){
