@@ -126,6 +126,7 @@ const HEB_VERSION='hebrew|Tanach with Nikkud';
 const ENG_VERSION='english|The Holy Scriptures: A New Translation (JPS 1917)';
 const $=id=>document.getElementById(id);
 let selected=new Set(), queue=[], chapterData={}, qIndex=0, verseIndex=0;
+let playRun=0;
 let playing=false, paused=false, utterance=null, stopRequested=false, skipDirection=0, speechStart=0, currentDuration=0;
 let voices=[];
 const savedKey='tehillim_v2_state';
@@ -156,7 +157,7 @@ function loadState(){
 function renderQueue(){
  const box=$('queue');box.innerHTML='';
  if(!queue.length){box.innerHTML='<span class="small">Your queue is empty.</span>';return}
- queue.forEach((c,i)=>{const chip=document.createElement('span');chip.className='qchip';chip.textContent=`Kapitel ${c} `;const b=document.createElement('button');b.textContent='×';b.title='Remove';b.onclick=()=>{queue.splice(i,1);if(qIndex>=queue.length)qIndex=Math.max(0,queue.length-1);renderQueue();saveState()};chip.appendChild(b);box.appendChild(chip)});
+ queue.forEach((c,i)=>{const chip=document.createElement('span');chip.className='qchip';chip.textContent=`Kapitel ${c} `;const b=document.createElement('button');b.textContent='×';b.title='Remove';b.onclick=()=>{queue.splice(i,1);if(i<qIndex)qIndex--;if(qIndex>=queue.length)qIndex=Math.max(0,queue.length-1);renderQueue();saveState()};chip.appendChild(b);box.appendChild(chip)});
 }
 function renderGrid(){const g=$('chapterGrid');g.innerHTML='';for(let i=1;i<=150;i++){const b=document.createElement('button');b.className='chapter';b.textContent=i;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(selected.has(i))selected.delete(i);else selected.add(i);b.classList.toggle('selected',selected.has(i));b.setAttribute('aria-pressed',String(selected.has(i)))};g.appendChild(b)}}
 function refreshGrid(){[...$('chapterGrid').children].forEach((b,i)=>{b.classList.toggle('selected',selected.has(i+1));b.setAttribute('aria-pressed',String(selected.has(i+1)))})}
@@ -169,7 +170,7 @@ $('clearQueue').onclick=()=>{stopPlayback();queue=[];qIndex=0;verseIndex=0;rende
 $('speed').oninput=()=>{updateLabels();saveState()};$('extraPause').oninput=()=>{updateLabels();saveState()};
 function getVoices(){voices=window.speechSynthesis? speechSynthesis.getVoices():[];const lang=$('language').value;const filtered=voices.filter(v=>lang==='he'?v.lang.toLowerCase().startsWith('he'):v.lang.toLowerCase().startsWith('en'));const sel=$('voice');const old=sel.value;sel.innerHTML='<option value="">Automatic voice</option>';filtered.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})`;sel.appendChild(o)});if(filtered.some(v=>v.name===old))sel.value=old}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=getVoices;getVoices()}
-$('language').onchange=()=>{getVoices();renderCurrent();saveState()};
+$('language').onchange=()=>{getVoices();showCurrent();saveState()};
 function extractText(data,lang){
  if(data&&Array.isArray(data.versions)){const v=data.versions.find(x=>(x.language||'').toLowerCase().startsWith(lang==='he'?'he':'en'))||data.versions[0];return v&&v.text}
  if(data&&Array.isArray(data.text))return data.text;
@@ -200,6 +201,22 @@ function renderCurrent(){
  else{$('verseEn').textContent=v||'Loading…';$('verseEn').classList.remove('hidden');$('verseHeb').classList.add('hidden')}
  $('bar').style.width=arr.length?`${100*(verseIndex+1)/arr.length}%`:'0%';
 }
+// Load the current chapter if needed, then show it (used when nothing is playing).
+async function showCurrent(){
+ const ch=currentChapter(),lang=$('language').value;
+ renderCurrent();if(!ch)return false;
+ try{const arr=await getChapter(ch,lang);chapterData[ch+'_'+lang]=arr;if(!playing&&ch===currentChapter()&&verseIndex>=arr.length)verseIndex=0}
+ catch(e){say('Could not load chapter '+ch+'. Check your internet connection and try again.');return false}
+ renderCurrent();return true;
+}
+async function nextVerse(){
+ if(!queue.length){say('Add at least one chapter to your queue first.');return}
+ if(!await showCurrent()||playing)return;
+ if(verseIndex+1<currentVerses().length)verseIndex++;
+ else if(qIndex+1<queue.length){qIndex++;verseIndex=0}
+ else{say('This is the end of your queue.');return}
+ saveState();await showCurrent();
+}
 function speakText(text,lang){
  return new Promise(resolve=>{
   if(!window.speechSynthesis){say('Speech playback is not supported by this browser.');resolve(0);return}
@@ -215,31 +232,36 @@ function speechSafeHebrew(t){
  // Keep the displayed text unchanged; give the speech engine a conventional spoken form for the Divine Name.
  return t.replace(/י[ְֱֲִֵֶַָֹֻּֿׁׂ]*ה[ְֱֲִֵֶַָֹֻּֿׁׂ]*ו[ְֱֲִֵֶַָֹֻּֿׁׂ]*ה[ְֱֲִֵֶַָֹֻּֿׁׂ]*/gu,'אֲדֹנָי');
 }
-async function waitActive(ms){
- const end=Date.now()+ms;while(Date.now()<end&&!stopRequested){while(paused&&!stopRequested)await new Promise(r=>setTimeout(r,150));await new Promise(r=>setTimeout(r,100))}
+async function waitActive(ms,halted){
+ const end=Date.now()+ms;while(Date.now()<end&&!halted()&&!skipDirection){while(paused&&!halted()&&!skipDirection)await new Promise(r=>setTimeout(r,150));await new Promise(r=>setTimeout(r,100))}
 }
 async function playLoop(){
  if(!queue.length){say('Add at least one chapter to your queue first.');return}
  if(!window.speechSynthesis){say('This browser does not support speech playback.');return}
- playing=true;paused=false;stopRequested=false;$('playPause').textContent='Ⅱ Pause';
- while(!stopRequested&&qIndex<queue.length){
+ playing=true;paused=false;stopRequested=false;skipDirection=0;$('playPause').textContent='Ⅱ Pause';
+ // Starting again replaces the earlier run, so two runs never read at the same time.
+ const run=++playRun,halted=()=>stopRequested||run!==playRun;
+ while(!halted()&&qIndex<queue.length){
   const ch=currentChapter(),lang=$('language').value;
-  let arr;try{arr=await getChapter(ch,lang)}catch(e){say('Could not load chapter '+ch+'. Check your internet connection and try again.');playing=false;$('playPause').textContent='▶ Play';return}
+  let arr;try{arr=await getChapter(ch,lang)}catch(e){if(run!==playRun)return;say('Could not load chapter '+ch+'. Check your internet connection and try again.');playing=false;$('playPause').textContent='▶ Play';return}
+  if(halted())break;
   if(!arr.length){say('No verses were returned for chapter '+ch+'.');break}
   if(verseIndex>=arr.length){verseIndex=0;qIndex++;saveState();continue}
   renderCurrent();
-  while(paused&&!stopRequested)await new Promise(r=>setTimeout(r,150));
+  while(paused&&!halted())await new Promise(r=>setTimeout(r,150));
+  if(halted())break;
   const raw=arr[verseIndex];const spoken=lang==='he'?speechSafeHebrew(raw):raw;
   const duration=await speakText(spoken,lang);
-  if(stopRequested)break;
+  if(halted())break;
+  if(!skipDirection)await waitActive((duration+Number($('extraPause').value))*1000,halted);
+  if(halted())break;
+  // Next and Previous act at once, while a verse is read or in the quiet time after it.
   if(skipDirection!==0){if(skipDirection>0)verseIndex++;else verseIndex=Math.max(0,verseIndex-1);skipDirection=0;saveState();continue}
-  const extra=Number($('extraPause').value);
-  await waitActive((duration+extra)*1000);
-  if(stopRequested)break;
   verseIndex++;
   if(verseIndex>=arr.length){verseIndex=0;qIndex++}
   saveState();
  }
+ if(run!==playRun)return;
  playing=false;paused=false;utterance=null;$('playPause').textContent='▶ Play';
  if(qIndex>=queue.length&&!stopRequested){qIndex=Math.max(0,queue.length-1);verseIndex=0;say('Queue complete.');}
  else if(stopRequested)say('Stopped. Your position has been saved.');
@@ -249,7 +271,7 @@ function stopPlayback(){stopRequested=true;paused=false;if(window.speechSynthesi
 $('playQueue').onclick=()=>{stopPlayback();qIndex=0;verseIndex=0;playLoop()};
 $('playPause').onclick=()=>{if(!playing){playLoop();return}if(!paused){paused=true;if(speechSynthesis)speechSynthesis.pause();$('playPause').textContent='▶ Resume';say('Paused.')}else{paused=false;if(speechSynthesis)speechSynthesis.resume();$('playPause').textContent='Ⅱ Pause';say('Resuming…')}};
 $('stop').onclick=()=>{stopPlayback();saveState()};
-$('next').onclick=()=>{if(playing){skipDirection=1;if(speechSynthesis)speechSynthesis.cancel()}else{verseIndex++;renderCurrent();saveState()}};
+$('next').onclick=()=>{if(playing){skipDirection=1;if(speechSynthesis)speechSynthesis.cancel()}else nextVerse()};
 $('previous').onclick=()=>{if(playing){skipDirection=-1;if(speechSynthesis)speechSynthesis.cancel()}else{verseIndex=Math.max(0,verseIndex-1);renderCurrent();saveState()}};
 $('resume').onclick=()=>{if(!queue.length){say('There is no saved queue yet.');return}stopPlayback();playLoop()};
 loadState();renderGrid();renderQueue();updateLabels();renderCurrent();
@@ -310,6 +332,17 @@ const originalRenderCurrent=renderCurrent;
 renderCurrent=function(){originalRenderCurrent();const ch=currentChapter();$('favoriteCurrent').textContent=ch&&favorites.includes(ch)?'★ Saved to favorites':'☆ Save current chapter'};
 renderFavorites();updateHome();
 const queryChapter=new URLSearchParams(location.search).get('chapter');
-if(queryChapter&&Number(queryChapter)>=1&&Number(queryChapter)<=150){$('startChapter').value=Number(queryChapter);addChapters([Number(queryChapter)])}
+if(/^\d+$/.test(queryChapter||'')&&Number(queryChapter)>=1&&Number(queryChapter)<=150){
+ // A shared link opens its chapter. The rest of the saved queue stays as it was.
+ const ch=Number(queryChapter);$('startChapter').value=ch;
+ if(currentChapter()!==ch){
+  if(!queue.includes(ch))queue.splice(queue.length?qIndex+1:0,0,ch);
+  qIndex=queue.indexOf(ch);verseIndex=0;
+ }
+ renderQueue();saveState();
+ // Drop the link's chapter from the address so a refresh does not jump back to it.
+ history.replaceState(null,'',location.pathname);location.hash='player';
+}
+showCurrent();
 </script>
 </body></html>
