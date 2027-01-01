@@ -3,123 +3,240 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#173b32">
+<meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1526" media="(prefers-color-scheme: dark)">
 <title>Tehillim — Your Sefer</title>
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
 <style>
-:root{--green:#173b32;--green2:#285747;--paper:#fbfaf6;--ink:#242923;--muted:#68736c;--line:#e1e5dd;--gold:#c49a50}
-*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--green);color:white;padding:22px 18px 20px;text-align:center}
-header h1{font-family:Georgia,serif;font-size:32px;font-weight:500;margin:0 0 4px}header p{margin:0;color:#dce8df;font-size:14px}
-main{max-width:760px;margin:auto;padding:16px 14px 48px}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px #15291b08}
-h2{font-size:18px;margin:0 0 12px;color:var(--green)}
-label{display:block;font-size:13px;font-weight:650;color:#536058;margin:0 0 6px}
-select,input,button{font:inherit}
-select,input[type=number]{width:100%;border:1px solid #cbd4cc;border-radius:10px;padding:10px;background:#fff;color:var(--ink);min-height:42px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-button{border:0;border-radius:10px;padding:11px 14px;background:var(--green2);color:#fff;font-weight:650;cursor:pointer}
-button.secondary{background:#edf2ed;color:var(--green)}button.outline{background:white;color:var(--green);border:1px solid #b9c9bd}
-button:disabled{opacity:.45;cursor:not-allowed}
-.small{font-size:12px;color:var(--muted);line-height:1.45}
-#chapterGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:10px}
-.chapter{padding:8px 0;border:1px solid var(--line);background:#fff;color:#3e5147;border-radius:8px;font-size:13px}
-.chapter.selected{background:var(--green);color:white;border-color:var(--green)}
-#queue{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
-.qchip{background:#edf2ed;color:var(--green);border:1px solid #d5e0d7;padding:6px 9px;border-radius:20px;font-size:13px}
-.qchip button{padding:0 0 0 7px;background:transparent;color:#8a3f35}
-#now{font-size:13px;color:var(--muted);margin-bottom:10px}
-#verseHeb{font-family:"Noto Serif Hebrew","David",serif;font-size:28px;line-height:1.9;text-align:right;direction:rtl;margin:12px 0 8px}
-#verseEn{font-family:Georgia,serif;font-size:19px;line-height:1.55;margin:8px 0}
-#verseNum{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em}
-.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
-.controls button{padding:12px 4px}
-.progress{height:6px;border-radius:8px;background:#e8ece7;overflow:hidden;margin:10px 0}
-#bar{height:100%;width:0;background:var(--gold);transition:width .2s}
-.range{width:100%;accent-color:var(--green)}
-.status{padding:9px 11px;border-radius:9px;background:#f1f5f0;color:#425449;font-size:13px;margin-top:10px}
-.hidden{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 12px 26px}
-@media(max-width:430px){#chapterGrid{grid-template-columns:repeat(8,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,1fr)}#verseHeb{font-size:25px}.row3{grid-template-columns:1fr 1fr}}
+@font-face{font-family:"Frank Ruhl";src:url(./fonts/frank-ruhl-hebrew.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0590-05FF,U+200C-200F,U+FB1D-FB4F}
+@font-face{font-family:"Frank Ruhl";src:url(./fonts/frank-ruhl-latin.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2013-2026}
+:root{color-scheme:light dark;
+ --page:#f5f7fb;--raised:#fff;--ink:#18213a;--soft:#5a6580;--line:#dde3ee;--blue:#27479b;--on-blue:#fff;--tint:#e6ecf9;--mark:#fdf0c8;--mark-edge:#d29a24;--heb-size:28px;
+ --serif:"Frank Ruhl","Noto Serif Hebrew",David,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-look=light]){--page:#0e1526;--raised:#172036;--ink:#eaeefa;--soft:#a0abc6;--line:#29344f;--blue:#9db6ff;--on-blue:#0e1526;--tint:#202c4b;--mark:#2b3352;--mark-edge:#e5b84f}}
+:root[data-look=dark]{color-scheme:dark;--page:#0e1526;--raised:#172036;--ink:#eaeefa;--soft:#a0abc6;--line:#29344f;--blue:#9db6ff;--on-blue:#0e1526;--tint:#202c4b;--mark:#2b3352;--mark-edge:#e5b84f}
+:root[data-look=light]{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding:84px 0 210px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;min-height:44px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+[hidden],.hidden{display:none!important}
+h1,h2,h3,p{margin:0}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg .solid{fill:currentColor}
+.screen{max-width:600px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px 190px}
+.screen>h1{font:600 30px/1.2 var(--serif)}
+.screen>h1+p{color:var(--soft);margin-top:4px}
+.field label,.label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.hint{font-size:14px;color:var(--soft)}
+input[type=number],input[type=search],select{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--raised)}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--blue)}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;font-weight:600;background:var(--tint);color:var(--blue)}
+.button.main{background:var(--blue);color:var(--on-blue)}
+.button.wide{width:100%}
+.plain{color:var(--blue);font-weight:600}
+.heading{display:flex;align-items:center;justify-content:space-between;margin:34px 0 10px}
+.heading h2{font:600 21px/1.3 var(--serif)}
 
-#chapterGrid .chapter.filtered-out{display:none}
-a.qchip{text-decoration:none}
+/* Home */
+.brand{display:flex;align-items:baseline;justify-content:space-between}
+.brand h1{font:600 40px/1.1 var(--serif)}
+.brand span{font:500 19px var(--serif);color:var(--soft)}
+#continue{display:block;width:100%;margin-top:24px;padding:22px;border-radius:24px;background:#27479b;color:#fff;text-align:left}
+#continue .where{display:flex;justify-content:space-between;font-size:15px;color:#d5dffa}
+#continue .words{display:block;min-height:96px;margin:14px 0 18px;font:500 27px/1.65 var(--serif)}
+#continue .words[dir=ltr]{font-size:21px;line-height:1.45}
+#continue .go{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:17px}
+.disc{display:grid;place-items:center;border-radius:50%;width:48px;height:48px;background:#fff;color:#27479b}
+.links{margin-top:14px;border-radius:20px;background:var(--raised);border:1px solid var(--line)}
+.links button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:0 18px;text-align:left}
+.links button+button{border-top:1px solid var(--line)}
+.links svg{color:var(--blue)}
+.links span{flex:1}.links b{display:block;font-weight:600}
+.links small{font-size:14px;color:var(--soft)}
+.saved{display:flex;flex-wrap:wrap;gap:8px}
+.saved button{min-width:56px;padding:0 16px;border-radius:14px;background:var(--tint);color:var(--blue);font:600 20px var(--serif)}
+.credit{margin-top:36px;font-size:13px;color:var(--soft)}
+
+/* Choosing chapters */
+.find{display:flex;gap:10px;margin-top:18px}
+.find .button{flex:none;padding:0 16px}
+#pickSeveral[aria-pressed=true]{background:var(--blue);color:var(--on-blue)}
+.book{margin-top:26px}
+.book h2{display:flex;justify-content:space-between;align-items:baseline;font:600 19px var(--serif);margin-bottom:10px}
+.book h2 span{font:14px var(--sans);color:var(--soft)}
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.chapter{min-height:52px;border-radius:14px;background:var(--raised);border:1px solid var(--line);font:500 20px var(--serif)}
+.chapter.reading{border:2px solid var(--blue);color:var(--blue);font-weight:700}
+.chapter.selected{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.picking{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:3;display:flex;gap:10px;max-width:600px;margin:auto;padding:12px 20px;background:var(--page);border-top:1px solid var(--line)}
+.picking .main{flex:1}
+
+/* My list */
+#queue{border-radius:20px;background:var(--raised);border:1px solid var(--line);overflow:hidden}
+#queue>.hint{padding:20px}
+.qchip{display:flex;align-items:center;min-height:58px;padding-left:18px}
+.qchip+.qchip{border-top:1px solid var(--line)}
+.qchip.here{background:var(--tint)}
+.qchip .open{flex:1;text-align:left;font:500 19px var(--serif)}
+.qchip .open small{font:14px var(--sans);color:var(--blue);margin-left:10px}
+.qchip .remove{width:56px;min-height:56px;display:grid;place-items:center;color:var(--soft)}
+.qchip .remove svg{width:20px;height:20px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+
+/* Reader */
+#player{padding-top:0}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;margin:0 -12px;padding:calc(8px + env(safe-area-inset-top)) 0 8px;background:var(--page)}
+.bar button,.dock button{display:grid;place-items:center;min-width:48px;min-height:48px;border-radius:14px}
+.bar div{flex:1;text-align:center}
+.bar h1{font:600 22px/1.2 var(--serif)}
+#now{font-size:13px;color:var(--soft)}
+#favoriteCurrent[aria-pressed=true]{color:var(--mark-edge)}
+#favoriteCurrent[aria-pressed=true] path{fill:currentColor}
+#chapterText{padding-top:8px}
+.pasuk{display:grid;grid-template-columns:1fr 30px;gap:8px;width:100%;padding:8px 14px 8px 10px;border-radius:14px;text-align:right;direction:ltr;scroll-margin:84px 0 210px}
+.pasuk .words{font:400 var(--heb-size)/1.75 var(--serif);direction:rtl}
+.pasuk .n{padding-top:.95em;font:600 14px var(--sans);color:var(--soft);text-align:center}
+.pasuk[lang=en]{grid-template-columns:30px 1fr;text-align:left;padding:8px 10px 8px 4px}
+.pasuk[lang=en] .words{order:2;direction:ltr;font-size:calc(var(--heb-size)*.74);line-height:1.55}
+.pasuk[lang=en] .n{padding-top:.35em}
+.pasuk[aria-current]{background:var(--mark)}
+.pasuk[aria-current] .n{color:var(--ink)}
+#onePasuk{display:grid;align-content:center;min-height:calc(100dvh - 290px);padding:12px 0;text-align:center}
+#verseNum{font-size:15px;color:var(--soft)}
+#verseHeb{margin-top:16px;font:500 calc(var(--heb-size)*1.35)/1.75 var(--serif)}
+#verseEn{margin-top:16px;font:400 calc(var(--heb-size)*1)/1.5 var(--serif)}
+.after{display:flex;justify-content:center;padding:26px 0}
+.empty{padding:22vh 0;text-align:center}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--raised);border-top:1px solid var(--line);padding:0 16px calc(10px + env(safe-area-inset-bottom))}
+.dock>*{max-width:568px;margin-left:auto;margin-right:auto}
+.progress{height:4px;margin:0 -16px;max-width:none;background:var(--line)}
+#bar{height:100%;width:0;background:var(--mark-edge);transition:width .25s}
+#message{padding-top:8px;text-align:center;font-size:14px;color:var(--soft)}
+#message:empty{padding-top:4px}
+.controls{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.controls button{display:grid;place-items:center}
+.controls .skip svg{width:30px;height:30px}
+#playPause{flex:none;width:68px;height:68px;border-radius:50%;background:var(--blue);color:var(--on-blue)}
+#playPause svg{width:32px;height:32px}
+.controls .side{width:72px;white-space:nowrap;font-size:12px;color:var(--soft);gap:1px;align-content:center}
+@media(max-width:350px){.dock{padding-left:8px;padding-right:8px}.controls .side{width:62px}.controls .skip{min-width:44px}}
+
+/* Small player and tabs */
+#mini{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;max-width:576px;margin:auto;padding:6px 6px 6px 18px;border-radius:18px;background:var(--raised);border:1px solid var(--line);box-shadow:0 6px 22px #0e152622}
+#miniOpen{flex:1;text-align:left;line-height:1.3}
+#miniOpen b{font:600 17px var(--serif)}#miniOpen span{display:block;font-size:13px;color:var(--soft)}
+#miniPlay{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--blue);color:var(--on-blue)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;background:var(--raised);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{flex:1;max-width:190px;display:grid;justify-items:center;padding:8px 0 7px;min-height:62px;font-size:13px;font-weight:600;color:var(--soft);text-decoration:none}
+.tabs a[aria-current]{color:var(--blue)}
+body[data-screen=player] .tabs,body[data-screen=player] #mini{display:none}
+
+/* Settings */
+dialog{width:100%;max-width:600px;max-height:88dvh;margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--page);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#0a1020a6}
+.sheet{padding:10px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:20px}
+.sheet .heading{position:sticky;top:0;margin:0;padding:8px 0;background:var(--page)}
+.value{float:right;font-weight:500;color:var(--soft)}
+.voice{padding:14px 16px;border-radius:16px;background:var(--tint);font-size:14px}
+.voice b{display:block;font-size:16px}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
-<header><h1>תהילים · Tehillim</h1><p>Your personal place for Tehillim</p></header>
+<body data-screen="home">
 <main>
-<nav class="panel" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
- <a href="#home" class="qchip">Home</a><a href="#library" class="qchip">All 150</a><a href="#mytehillim" class="qchip">My Tehillim</a><a href="#player" class="qchip">Player</a>
-</nav>
-<section class="panel" id="home">
- <h2>Welcome to Tehillim</h2>
- <p class="small">Pick up where you left off, begin a chapter, or build your own listening queue.</p>
- <div class="row">
-  <button id="homeResume">▶ Continue listening</button>
-  <button class="secondary" id="homeLibrary">Browse all 150</button>
+<section class="screen" id="home">
+ <div class="brand"><h1 lang="he">תהילים</h1><span>Tehillim</span></div>
+ <button id="continue">
+  <span class="where"><span id="homeWhere">Kapitel 1</span><span id="homeProgress"></span></span>
+  <span class="words" id="homeWords"></span>
+  <span class="go"><span id="homeGo">Start from the beginning</span><span class="disc"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+ </button>
+ <div class="links">
+  <button id="homeLibrary"><svg viewBox="0 0 24 24"><path d="M12 6.500C9.500 4.700 6.500 4.300 3.500 4.800v13.500c3-.5 6-.1 8.500 1.700 2.500-1.800 5.500-2.200 8.500-1.700V4.800c-3-.5-6-.1-8.500 1.700zM12 6.500V20"/></svg><span><b>Choose a kapitel</b><small>All 150, grouped by sefer</small></span></button>
+  <button id="homeList"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg><span><b>My list</b><small id="queueCount">Say several kapitlach in a row</small></span></button>
  </div>
- <div class="row" style="margin-top:9px">
-  <div class="status" style="margin:0">Saved chapters<br><strong id="favoriteCount">0</strong></div>
-  <div class="status" style="margin:0">Queue chapters<br><strong id="queueCount">0</strong></div>
+ <div class="heading"><h2>Saved kapitlach</h2></div>
+ <div id="favoritesList" class="saved"></div>
+ <p class="credit">Text from Sefaria. Hebrew: Tanach with Nikkud. English: JPS 1917. Both are in the public domain. This is an independent project, not an official Sefaria app.</p>
+</section>
+
+<section class="screen" id="library" hidden>
+ <h1>Kapitlach</h1>
+ <p id="libraryHint">Tap one to open it.</p>
+ <div class="find"><input id="chapterSearch" type="search" inputmode="numeric" aria-label="Find a kapitel by number" placeholder="Find by number"><button class="button" id="pickSeveral" aria-pressed="false">Pick several</button></div>
+ <div id="chapterGrid"></div>
+ <p class="hint hidden" id="noChapter" style="padding-top:24px">There are 150 kapitlach. Try a number from 1 to 150.</p>
+ <div class="picking" id="picking" hidden><button class="button main" id="addSelected" disabled>Add to my list</button><button class="button" id="clearSelected">Cancel</button></div>
+</section>
+
+<section class="screen" id="mytehillim" hidden>
+ <h1>My list</h1>
+ <p>These play one after another.</p>
+ <button class="button main wide" id="playQueue" style="margin:18px 0 14px">Play from the beginning</button>
+ <div id="queue"></div>
+ <div style="text-align:right"><button class="plain" id="clearQueue" style="padding:0 6px">Clear list</button></div>
+ <div class="heading"><h2>Add several in a row</h2></div>
+ <div class="pair">
+  <div class="field"><label for="startChapter">Start at kapitel</label><input id="startChapter" type="number" inputmode="numeric" min="1" max="150" value="23"></div>
+  <div class="field"><label for="chapterCount">How many</label><select id="chapterCount"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="150">All the rest</option></select></div>
  </div>
- <p class="small" id="homeProgress" style="margin-bottom:0">Your listening progress will appear here.</p>
+ <button class="button wide" id="addRange" style="margin-top:12px">Add to my list</button>
 </section>
 
-<section class="panel" id="library">
-<h2>Build your listening queue</h2>
-<div class="row">
- <div><label for="startChapter">Start at kapitel</label><input id="startChapter" type="number" min="1" max="150" value="23"></div>
- <div><label for="chapterCount">How many kapitlach?</label><select id="chapterCount"><option value="1">1 kapitel</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="150">All 150 (from start)</option></select></div>
-</div>
-<button id="addRange" style="width:100%;margin-top:10px">Add chapter range</button>
-<p class="small">Or tap individual chapter numbers below to build a custom queue. Tap a number again to unselect it.</p>
-<label for="chapterSearch" style="margin-top:12px">Find a chapter</label><input id="chapterSearch" type="search" placeholder="Search by chapter number (1–150)"><div id="chapterGrid" aria-label="Choose chapters"></div>
-<div class="row" style="margin-top:10px"><button class="secondary" id="addSelected">Add selected chapters</button><button class="outline" id="clearSelected">Clear selections</button></div>
-<label style="margin-top:14px">Your queue</label>
-<div id="queue"><span class="small">Your queue is empty.</span></div>
-<div class="row"><button class="secondary" id="clearQueue">Clear queue</button><button id="playQueue">Play queue</button></div>
-</section>
-
-
-<section class="panel" id="mytehillim">
- <h2>My Tehillim</h2>
- <p class="small">Your saved favorite chapters are kept on this phone.</p>
- <div id="favoritesList" class="small">No favorites saved yet. Add a chapter from the player.</div>
-</section>
-<section class="panel">
-<h2>Reading settings</h2>
-<div class="row">
- <div><label for="language">Audio language</label><select id="language"><option value="he">Hebrew (default)</option><option value="en">English translation</option></select></div>
- <div><label for="voice">Available phone voice</label><select id="voice"><option value="">Automatic voice</option></select></div>
-</div>
-<div style="margin-top:13px"><label for="speed">Speaking speed: <span id="speedLabel">1.0×</span></label><input class="range" id="speed" type="range" min=".7" max="1.2" step=".05" value="1"><div class="small">Slower or faster speech, depending on your phone's voice.</div></div>
-<div style="margin-top:13px"><label for="textSize">Hebrew text size: <span id="textSizeLabel">28px</span></label><input class="range" id="textSize" type="range" min="20" max="42" step="1" value="28"></div><div style="margin-top:13px"><label for="sleepTimer">Sleep timer</label><select id="sleepTimer"><option value="0">Off</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">90 minutes</option></select><div class="small">Playback will stop when the timer ends.</div></div><div style="margin-top:13px"><label for="extraPause">Extra pause after each pasuk: <span id="pauseLabel">2 seconds</span></label><input class="range" id="extraPause" type="range" min="0" max="10" step="1" value="2"><div class="small">The app waits for the pasuk's speaking time, plus this additional interval, before continuing.</div></div>
-<div class="status">Hebrew pronunciation depends on the voice installed on your phone. This prototype uses your device's speech engine; it does not yet provide a dedicated traditional Ashkenazi or Sephardi reader.</div>
-</section>
-
-<section class="panel" id="player">
-<h2>Now listening</h2>
-<div id="now">Choose chapters and press Play queue.</div><div class="row" style="margin:8px 0"><button class="secondary" id="favoriteCurrent">☆ Save current chapter</button><button class="outline" id="shareCurrent">Share chapter</button></div>
-<div class="progress"><div id="bar"></div></div>
-<div id="verseNum"></div>
-<div id="verseHeb" lang="he" dir="rtl">מִזְמוֹר לְדָוִד</div>
-<div id="verseEn" class="hidden"></div>
-<div class="controls">
- <button class="secondary" id="previous">← Previous</button>
- <button id="playPause">▶ Play</button>
- <button class="secondary" id="next">Next →</button>
- <button class="outline" id="stop">■ Stop</button>
-</div>
-<div id="message" class="status" role="status">Ready.</div>
-</section>
-<section class="panel">
-<h2>Progress</h2>
-<div id="progressText" class="small">No saved progress yet.</div>
-<button class="secondary" id="resume" style="width:100%;margin-top:9px">Resume saved progress</button>
+<section class="screen" id="player" hidden>
+ <div class="bar">
+  <button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="shareCurrent" aria-label="Share this kapitel"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M6 12v8h12v-8"/></svg></button>
+  <div><h1 id="title">Tehillim</h1><p id="now"></p></div>
+  <button id="favoriteCurrent" aria-label="Save this kapitel" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 4l2.400 5.100 5.600.7-4.100 3.800 1.100 5.500L12 16.400l-5 2.700 1.100-5.500L4 9.800l5.600-.7z"/></svg></button>
+  <button id="settings" aria-label="Reading and listening settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+ </div>
+ <div id="chapterText"></div>
+ <div id="onePasuk" hidden><p id="verseNum"></p><p id="verseHeb" lang="he" dir="rtl"></p><p id="verseEn" class="hidden"></p></div>
+ <div class="after"><button class="button" id="nextChapter"></button></div>
+ <div class="empty" id="emptyReader"><p>Choose a kapitel to begin.</p><p style="margin-top:16px"><a class="button main" href="#library" style="text-decoration:none">See all 150</a></p></div>
+ <div class="dock">
+  <div class="progress"><div id="bar"></div></div>
+  <div id="message" role="status"></div>
+  <div class="controls">
+   <button class="side" id="view"></button>
+   <button class="skip" id="previous" aria-label="Previous pasuk"><svg viewBox="0 0 24 24"><path class="solid" d="M18 6v12l-9-6z"/><path d="M6 6v12"/></svg></button>
+   <button id="playPause"></button>
+   <button class="skip" id="next" aria-label="Next pasuk"><svg viewBox="0 0 24 24"><path class="solid" d="M6 6v12l9-6z"/><path d="M18 6v12"/></svg></button>
+   <button class="side" id="stop"><svg viewBox="0 0 24 24"><rect class="solid" x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg>Stop</button>
+  </div>
+ </div>
 </section>
 </main>
-<footer>Text source: Sefaria · Hebrew: Tanach with Nikkud (Public Domain) · English: JPS 1917 (Public Domain). This is an independent project, not an official Sefaria app.</footer>
+
+<div id="mini" hidden><button id="miniOpen"><b id="miniTitle"></b><span id="miniWhere"></span></button><button id="miniPlay"></button></div>
+<nav class="tabs" aria-label="Main">
+ <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/></svg>Home</a>
+ <a href="#library"><svg viewBox="0 0 24 24"><path d="M12 6.500C9.500 4.700 6.500 4.300 3.500 4.800v13.500c3-.5 6-.1 8.500 1.700 2.500-1.800 5.500-2.200 8.500-1.700V4.800c-3-.5-6-.1-8.500 1.700zM12 6.500V20"/></svg>Kapitlach</a>
+ <a href="#mytehillim"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>My list</a>
+</nav>
+
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet">
+ <div class="heading"><h2 id="sheetTitle">Settings</h2><button class="plain" id="closeSheet" style="padding:0 6px">Done</button></div>
+ <div class="voice"><b>Voice: your phone’s computer voice</b>It isn’t a person reading, and pronunciation depends on your phone.</div>
+ <div class="pair">
+  <div class="field"><label for="language">Language</label><select id="language"><option value="he">Hebrew</option><option value="en">English</option></select></div>
+  <div class="field"><label for="look">Colors</label><select id="look"><option value="">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+ </div>
+ <div class="field"><label for="textSize">Text size <span class="value" id="textSizeLabel">28</span></label><input id="textSize" type="range" min="20" max="42" step="1" value="28"></div>
+ <div class="field"><label for="speed">Speaking speed <span class="value" id="speedLabel"></span></label><input id="speed" type="range" min=".7" max="1.2" step=".05" value="1"></div>
+ <div class="field"><label for="extraPause">Quiet time after each pasuk <span class="value" id="pauseLabel"></span></label><input id="extraPause" type="range" min="0" max="10" step="1" value="2"><p class="hint">Added to the time it took to read the pasuk, so you can say it yourself.</p></div>
+ <div class="pair">
+  <div class="field"><label for="sleepTimer">Stop after</label><select id="sleepTimer"><option value="0">Don’t stop</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">90 minutes</option></select></div>
+  <div class="field"><label for="voice">Phone voice</label><select id="voice"><option value="">Automatic</option></select></div>
+ </div>
+</div></dialog>
 <script>
 const API='https://www.sefaria.org/api/v3/texts/';
 const HEB_VERSION='hebrew|Tanach with Nikkud';
@@ -130,12 +247,16 @@ let playRun=0;
 let playing=false, paused=false, utterance=null, stopRequested=false, skipDirection=0, speechStart=0, currentDuration=0;
 let voices=[];
 const savedKey='tehillim_v2_state';
+const ICON={play:'<svg viewBox="0 0 24 24"><path class="solid" d="M8 5.500v13l10.500-6.500z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path class="solid" d="M7 5.500h3.200v13H7zM13.800 5.500H17v13h-3.200z"/></svg>',remove:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ page:'<svg viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h14M5 20h8"/></svg>Full page',one:'<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 12h8"/></svg>One pasuk'};
+// The five sefarim of Tehillim, by first and last kapitel.
+const BOOKS=[['First',1,41],['Second',42,72],['Third',73,89],['Fourth',90,106],['Fifth',107,150]];
 
 function say(msg){$('message').textContent=msg}
 function saveState(){
  const s={queue,qIndex,verseIndex,language:$('language').value,speed:$('speed').value,extraPause:$('extraPause').value};
  try{localStorage.setItem(savedKey,JSON.stringify(s));}catch(e){}
- $('progressText').textContent=queue.length?`Saved queue: ${queue.length} chapter(s). Current position: kapitel ${queue[qIndex]||'—'}, pasuk ${verseIndex+1}.`:'No saved progress yet.';
+ updateHome();
 }
 function loadState(){
  try{
@@ -155,20 +276,42 @@ function loadState(){
  }catch(e){queue=[];qIndex=0;verseIndex=0}
 }
 function renderQueue(){
- const box=$('queue');box.innerHTML='';
- if(!queue.length){box.innerHTML='<span class="small">Your queue is empty.</span>';return}
- queue.forEach((c,i)=>{const chip=document.createElement('span');chip.className='qchip';chip.textContent=`Kapitel ${c} `;const b=document.createElement('button');b.textContent='×';b.title='Remove';b.onclick=()=>{queue.splice(i,1);if(i<qIndex)qIndex--;if(qIndex>=queue.length)qIndex=Math.max(0,queue.length-1);renderQueue();saveState()};chip.appendChild(b);box.appendChild(chip)});
+ const box=$('queue');box.innerHTML='';$('playQueue').disabled=$('clearQueue').disabled=!queue.length;
+ if(!queue.length){box.innerHTML='<p class="hint">Your list is empty. Add kapitlach below, or use “Pick several” on the Kapitlach screen.</p>';return}
+ queue.forEach((c,i)=>{
+  const row=document.createElement('div');row.className='qchip'+(i===qIndex?' here':'');
+  const open=document.createElement('span');open.className='open';open.textContent='Kapitel '+c;
+  if(i===qIndex){const here=document.createElement('small');here.textContent='You’re here';open.appendChild(here)}
+  const b=document.createElement('button');b.className='remove';b.innerHTML=ICON.remove;b.setAttribute('aria-label','Remove kapitel '+c);
+  b.onclick=()=>{const wasCurrent=i===qIndex;if(wasCurrent)stopPlayback();queue.splice(i,1);if(i<qIndex)qIndex--;if(wasCurrent)verseIndex=0;if(qIndex>=queue.length)qIndex=Math.max(0,queue.length-1);renderQueue();saveState();if(wasCurrent)showCurrent()};
+  row.append(open,b);box.appendChild(row)});
 }
-function renderGrid(){const g=$('chapterGrid');g.innerHTML='';for(let i=1;i<=150;i++){const b=document.createElement('button');b.className='chapter';b.textContent=i;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(selected.has(i))selected.delete(i);else selected.add(i);b.classList.toggle('selected',selected.has(i));b.setAttribute('aria-pressed',String(selected.has(i)))};g.appendChild(b)}}
-function refreshGrid(){[...$('chapterGrid').children].forEach((b,i)=>{b.classList.toggle('selected',selected.has(i+1));b.setAttribute('aria-pressed',String(selected.has(i+1)))})}
-function updateLabels(){$('speedLabel').textContent=Number($('speed').value).toFixed(2).replace(/0$/,'')+'×';$('pauseLabel').textContent=$('extraPause').value+' seconds'}
+let picking=false;
+function showMini(){$('mini').hidden=picking||!queue.length||(document.body.dataset.screen==='home'&&!playing)}
+function renderGrid(){
+ const g=$('chapterGrid');g.innerHTML='';
+ BOOKS.forEach(([name,from,to])=>{
+  const book=document.createElement('section');book.className='book';book.innerHTML=`<h2>${name} sefer <span>${from}–${to}</span></h2><div class="chapters"></div>`;
+  for(let i=from;i<=to;i++){const b=document.createElement('button');b.className='chapter';b.textContent=i;b.setAttribute('aria-label','Kapitel '+i);
+   b.onclick=()=>{if(!picking){openChapter(i);return}if(selected.has(i))selected.delete(i);else selected.add(i);refreshGrid()};book.lastChild.appendChild(b)}
+  g.appendChild(book)});
+}
+function refreshGrid(){
+ document.querySelectorAll('.chapter').forEach((b,i)=>{b.classList.toggle('selected',selected.has(i+1));b.classList.toggle('reading',!picking&&currentChapter()===i+1);if(picking)b.setAttribute('aria-pressed',String(selected.has(i+1)));else b.removeAttribute('aria-pressed')});
+ $('picking').hidden=!picking;$('pickSeveral').setAttribute('aria-pressed',String(picking));showMini();
+ $('libraryHint').textContent=picking?'Tap each one you want, then add them.':'Tap one to open it.';
+ $('addSelected').disabled=!selected.size;$('addSelected').textContent=selected.size?`Add ${selected.size} to my list`:'Add to my list';
+}
+function setPicking(on){picking=on;selected.clear();refreshGrid()}
+function updateLabels(){$('speedLabel').textContent=Number($('speed').value).toFixed(2).replace(/0$/,'')+'×';$('pauseLabel').textContent=$('extraPause').value+($('extraPause').value==='1'?' second':' seconds')}
 function addChapters(list){list.forEach(n=>{n=Number(n);if(n>=1&&n<=150&&!queue.includes(n))queue.push(n)});renderQueue();saveState()}
-$('addRange').onclick=()=>{let start=Math.max(1,Math.min(150,Number($('startChapter').value)||1));let count=Number($('chapterCount').value);let arr=[];for(let n=start;n<=Math.min(150,start+count-1);n++)arr.push(n);addChapters(arr);say(`Added ${arr.length} chapter(s).`)};
-$('addSelected').onclick=()=>{addChapters([...selected].sort((a,b)=>a-b));selected.clear();refreshGrid();say('Selected chapters added to queue.')};
-$('clearSelected').onclick=()=>{selected.clear();refreshGrid()};
-$('clearQueue').onclick=()=>{stopPlayback();queue=[];qIndex=0;verseIndex=0;renderQueue();saveState();say('Queue cleared.')};
+$('addRange').onclick=()=>{let start=Math.max(1,Math.min(150,Number($('startChapter').value)||1));let count=Number($('chapterCount').value);let arr=[];for(let n=start;n<=Math.min(150,start+count-1);n++)arr.push(n);addChapters(arr);showCurrent()};
+$('addSelected').onclick=()=>{addChapters([...selected].sort((a,b)=>a-b));setPicking(false);showCurrent();location.hash='mytehillim'};
+$('clearSelected').onclick=()=>setPicking(false);
+$('pickSeveral').onclick=()=>setPicking(!picking);
+$('clearQueue').onclick=()=>{stopPlayback();queue=[];qIndex=0;verseIndex=0;renderQueue();saveState();renderCurrent();say('')};
 $('speed').oninput=()=>{updateLabels();saveState()};$('extraPause').oninput=()=>{updateLabels();saveState()};
-function getVoices(){voices=window.speechSynthesis? speechSynthesis.getVoices():[];const lang=$('language').value;const filtered=voices.filter(v=>lang==='he'?v.lang.toLowerCase().startsWith('he'):v.lang.toLowerCase().startsWith('en'));const sel=$('voice');const old=sel.value;sel.innerHTML='<option value="">Automatic voice</option>';filtered.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})`;sel.appendChild(o)});if(filtered.some(v=>v.name===old))sel.value=old}
+function getVoices(){voices=window.speechSynthesis? speechSynthesis.getVoices():[];const lang=$('language').value;const filtered=voices.filter(v=>lang==='he'?v.lang.toLowerCase().startsWith('he'):v.lang.toLowerCase().startsWith('en'));const sel=$('voice');const old=sel.value;sel.innerHTML='<option value="">Automatic</option>';filtered.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})`;sel.appendChild(o)});if(filtered.some(v=>v.name===old))sel.value=old}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=getVoices;getVoices()}
 $('language').onchange=()=>{getVoices();showCurrent();saveState()};
 function extractText(data,lang){
@@ -192,15 +335,56 @@ function cachedChapter(ch,lang){try{return JSON.parse(localStorage.getItem('tehi
 async function getChapter(ch,lang){try{return await loadChapter(ch,lang)}catch(e){const c=cachedChapter(ch,lang);if(c)return c;throw e}}
 function currentChapter(){return queue[qIndex]}
 function currentVerses(){const ch=currentChapter();return chapterData[ch+'_'+$('language').value]||[]}
+let view='page',drawn='';
+// Draws the whole kapitel once, then only moves the highlight as each pasuk is read.
+function renderChapter(ch,lang,arr){
+ const box=$('chapterText'),key=ch+'_'+lang+'_'+arr.length;
+ if(drawn!==key){
+  drawn=key;box.innerHTML='';
+  arr.forEach((text,i)=>{
+   const b=document.createElement('button');b.className='pasuk';b.lang=lang;
+   const words=document.createElement('span');words.className='words';words.textContent=text;
+   const n=document.createElement('span');n.className='n';n.textContent=i+1;
+   b.append(words,n);b.onclick=()=>goToPasuk(i);box.appendChild(b)});
+ }
+ [...box.children].forEach((b,i)=>{if(i===verseIndex)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+}
+function keepInView(){
+ if(document.body.dataset.screen!=='player')return;
+ if(view!=='page'||verseIndex===0){scrollTo({top:0});return}
+ const b=$('chapterText').children[verseIndex];if(!b)return;
+ const r=b.getBoundingClientRect();
+ if(r.top<84||r.bottom>innerHeight-170)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
 function renderCurrent(){
- const ch=currentChapter();if(!ch){$('now').textContent='Choose chapters and press Play queue.';return}
+ const ch=currentChapter();document.querySelector('.dock').hidden=document.querySelector('.after').hidden=!ch;
+ $('emptyReader').hidden=!!ch;$('chapterText').hidden=!ch||view!=='page';$('onePasuk').hidden=!ch||view==='page';
+ refreshGrid();
+ if(!ch){$('title').textContent='Tehillim';$('now').textContent='';updateHome();return}
  const lang=$('language').value;const arr=currentVerses();const v=arr[verseIndex]||'';
- $('now').textContent=`Kapitel ${ch} · ${qIndex+1} of ${queue.length} in queue`;
- $('verseNum').textContent=arr.length?`PASUK ${verseIndex+1} OF ${arr.length}`:'';
+ $('title').textContent=`Kapitel ${ch}`;
+ $('now').textContent=arr.length?`Pasuk ${verseIndex+1} of ${arr.length}`:'Loading…';
+ $('verseNum').textContent=arr.length?`Pasuk ${verseIndex+1}`:'';
  if(lang==='he'){$('verseHeb').textContent=v||'Loading…';$('verseHeb').classList.remove('hidden');$('verseEn').classList.add('hidden')}
  else{$('verseEn').textContent=v||'Loading…';$('verseEn').classList.remove('hidden');$('verseHeb').classList.add('hidden')}
+ renderChapter(ch,lang,arr);
  $('bar').style.width=arr.length?`${100*(verseIndex+1)/arr.length}%`:'0%';
+ const following=queue[qIndex+1]||(ch<150?ch+1:0);$('nextChapter').hidden=!following;$('nextChapter').textContent='Next: Kapitel '+following;$('nextChapter').onclick=()=>openChapter(following);
+ const saved=favorites.includes(ch);$('favoriteCurrent').setAttribute('aria-pressed',String(saved));$('favoriteCurrent').setAttribute('aria-label',saved?'Remove from saved kapitlach':'Save this kapitel');
+ updateHome();keepInView();
 }
+// Opening a kapitel puts it next in the list. One that was only looked at is taken out again, so browsing doesn't fill the list.
+let glanced=null;
+function openChapter(ch){
+ stopPlayback();
+ if(currentChapter()!==ch){
+  if(glanced!==null&&glanced!==ch&&queue.includes(glanced)){const at=queue.indexOf(glanced);queue.splice(at,1);if(at<=qIndex)qIndex=Math.max(0,qIndex-1);glanced=null}
+  if(!queue.includes(ch)){queue.splice(queue.length?qIndex+1:0,0,ch);glanced=ch}
+  qIndex=queue.indexOf(ch);verseIndex=0;
+ }
+ renderQueue();saveState();say('');location.hash='player';showCurrent();
+}
+function goToPasuk(i){const was=playing;if(was)stopPlayback();verseIndex=i;saveState();renderCurrent();if(was)playLoop();else say('Press play to listen from pasuk '+(i+1)+'.')}
 // Load the current chapter if needed, then show it (used when nothing is playing).
 async function showCurrent(){
  const ch=currentChapter(),lang=$('language').value;
@@ -210,11 +394,12 @@ async function showCurrent(){
  renderCurrent();return true;
 }
 async function nextVerse(){
- if(!queue.length){say('Add at least one chapter to your queue first.');return}
+ if(!queue.length){say('Choose a kapitel first.');return}
  if(!await showCurrent()||playing)return;
+ say('');
  if(verseIndex+1<currentVerses().length)verseIndex++;
  else if(qIndex+1<queue.length){qIndex++;verseIndex=0}
- else{say('This is the end of your queue.');return}
+ else{say('This is the end of your list.');return}
  saveState();await showCurrent();
 }
 function speakText(text,lang){
@@ -222,7 +407,7 @@ function speakText(text,lang){
   if(!window.speechSynthesis){say('Speech playback is not supported by this browser.');resolve(0);return}
   const u=new SpeechSynthesisUtterance(text);utterance=u;u.lang=lang==='he'?'he-IL':'en-US';u.rate=Number($('speed').value);
   const chosen=voices.find(v=>v.name===$('voice').value);if(chosen)u.voice=chosen;
-  u.onstart=()=>{speechStart=performance.now();say('Reading…')};
+  u.onstart=()=>{speechStart=performance.now();say('Reading with your phone’s computer voice')};
   u.onend=()=>{currentDuration=Math.max(0,(performance.now()-speechStart)/1000);utterance=null;resolve(currentDuration)};
   u.onerror=()=>{utterance=null;resolve(Math.max(0,(performance.now()-speechStart)/1000))};
   speechSynthesis.speak(u);
@@ -235,15 +420,16 @@ function speechSafeHebrew(t){
 async function waitActive(ms,halted){
  const end=Date.now()+ms;while(Date.now()<end&&!halted()&&!skipDirection){while(paused&&!halted()&&!skipDirection)await new Promise(r=>setTimeout(r,150));await new Promise(r=>setTimeout(r,100))}
 }
+function setPlayButton(next){showMini();[$('playPause'),$('miniPlay')].forEach(b=>{b.innerHTML=ICON[next];b.setAttribute('aria-label',next==='play'?'Play':'Pause')})}
 async function playLoop(){
- if(!queue.length){say('Add at least one chapter to your queue first.');return}
+ if(!queue.length){say('Choose a kapitel first.');return}
  if(!window.speechSynthesis){say('This browser does not support speech playback.');return}
- playing=true;paused=false;stopRequested=false;skipDirection=0;$('playPause').textContent='Ⅱ Pause';
+ playing=true;paused=false;stopRequested=false;skipDirection=0;glanced=null;setPlayButton('pause');
  // Starting again replaces the earlier run, so two runs never read at the same time.
  const run=++playRun,halted=()=>stopRequested||run!==playRun;
  while(!halted()&&qIndex<queue.length){
   const ch=currentChapter(),lang=$('language').value;
-  let arr;try{arr=await getChapter(ch,lang)}catch(e){if(run!==playRun)return;say('Could not load chapter '+ch+'. Check your internet connection and try again.');playing=false;$('playPause').textContent='▶ Play';return}
+  let arr;try{arr=await getChapter(ch,lang)}catch(e){if(run!==playRun)return;say('Could not load chapter '+ch+'. Check your internet connection and try again.');playing=false;setPlayButton('play');return}
   if(halted())break;
   if(!arr.length){say('No verses were returned for chapter '+ch+'.');break}
   if(verseIndex>=arr.length){verseIndex=0;qIndex++;saveState();continue}
@@ -262,19 +448,18 @@ async function playLoop(){
   saveState();
  }
  if(run!==playRun)return;
- playing=false;paused=false;utterance=null;$('playPause').textContent='▶ Play';
+ playing=false;paused=false;utterance=null;setPlayButton('play');
  if(qIndex>=queue.length&&!stopRequested){qIndex=Math.max(0,queue.length-1);verseIndex=0;say('Queue complete.');}
- else if(stopRequested)say('Stopped. Your position has been saved.');
+ else if(stopRequested)say('Stopped. Your place is saved.');
  renderCurrent();saveState();
 }
-function stopPlayback(){stopRequested=true;paused=false;if(window.speechSynthesis)speechSynthesis.cancel();playing=false;utterance=null;$('playPause').textContent='▶ Play'}
-$('playQueue').onclick=()=>{stopPlayback();qIndex=0;verseIndex=0;playLoop()};
-$('playPause').onclick=()=>{if(!playing){playLoop();return}if(!paused){paused=true;if(speechSynthesis)speechSynthesis.pause();$('playPause').textContent='▶ Resume';say('Paused.')}else{paused=false;if(speechSynthesis)speechSynthesis.resume();$('playPause').textContent='Ⅱ Pause';say('Resuming…')}};
-$('stop').onclick=()=>{stopPlayback();saveState()};
+function stopPlayback(){stopRequested=true;paused=false;if(window.speechSynthesis)speechSynthesis.cancel();playing=false;utterance=null;setPlayButton('play')}
+$('playQueue').onclick=()=>{stopPlayback();qIndex=0;verseIndex=0;location.hash='player';playLoop()};
+$('playPause').onclick=()=>{if(!playing){playLoop();return}if(!paused){paused=true;if(speechSynthesis)speechSynthesis.pause();setPlayButton('play');say('Paused.')}else{paused=false;if(speechSynthesis)speechSynthesis.resume();setPlayButton('pause');say('Resuming…')}};
+$('stop').onclick=()=>{stopPlayback();saveState();say('Stopped. Your place is saved.')};
+$('miniPlay').onclick=()=>$('playPause').click();
 $('next').onclick=()=>{if(playing){skipDirection=1;if(speechSynthesis)speechSynthesis.cancel()}else nextVerse()};
 $('previous').onclick=()=>{if(playing){skipDirection=-1;if(speechSynthesis)speechSynthesis.cancel()}else{verseIndex=Math.max(0,verseIndex-1);renderCurrent();saveState()}};
-$('resume').onclick=()=>{if(!queue.length){say('There is no saved queue yet.');return}stopPlayback();playLoop()};
-loadState();renderGrid();renderQueue();updateLabels();renderCurrent();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 
 // Version 3: home, favorites, search, share, text sizing, sleep timer.
@@ -287,50 +472,75 @@ try{
 let sleepHandle=null;
 function saveFavorites(){try{localStorage.setItem(favKey,JSON.stringify(favorites))}catch(e){};renderFavorites()}
 function renderFavorites(){
- const box=$('favoritesList');if(!box)return;
- $('favoriteCount').textContent=favorites.length;
- if(!favorites.length){box.textContent='No favorites saved yet. Add a chapter from the player.';return}
- box.innerHTML='';
- favorites.forEach(ch=>{const b=document.createElement('button');b.className='qchip';b.textContent='Kapitel '+ch;b.onclick=()=>{addChapters([ch]);$('startChapter').value=ch;location.hash='library'};box.appendChild(b)});
+ const box=$('favoritesList');box.innerHTML='';
+ if(!favorites.length){box.innerHTML='<p class="hint">Tap the star while reading to keep a kapitel here.</p>';return}
+ favorites.forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.setAttribute('aria-label','Open kapitel '+ch);b.onclick=()=>openChapter(ch);box.appendChild(b)});
 }
 function updateHome(){
- $('queueCount').textContent=queue.length;
- $('homeProgress').textContent=queue.length?`Saved position: Kapitel ${queue[qIndex]||queue[0]}, pasuk ${verseIndex+1}.`:'Build a queue to begin listening.';
+ const ch=currentChapter(),arr=currentVerses(),lang=$('language').value,words=$('homeWords');
+ $('homeWhere').textContent='Kapitel '+(ch||1);$('homeProgress').textContent=ch?`Pasuk ${verseIndex+1}${arr.length?' of '+arr.length:''}`:'';
+ $('homeGo').textContent=ch?'Continue':'Start from the beginning';
+ words.textContent=ch?arr[verseIndex]||'':(firstWords[lang]||'');words.lang=lang;words.dir=lang==='he'?'rtl':'ltr';
+ $('queueCount').textContent=queue.length?`${queue.length} ${queue.length===1?'kapitel':'kapitlach'}`:'Say several kapitlach in a row';
+ showMini();$('miniTitle').textContent='Kapitel '+ch;$('miniWhere').textContent=`Pasuk ${verseIndex+1}${arr.length?' of '+arr.length:''}`;
 }
-const originalSaveState=saveState;
-saveState=function(){originalSaveState();updateHome()};
-$('homeResume').onclick=()=>{if(!queue.length){say('There is no saved queue yet. Build one below.');location.hash='library';return}location.hash='player';$('resume').click()};
-$('homeLibrary').onclick=()=>{location.hash='library';$('startChapter').focus()};
+const firstWords={};
+$('continue').onclick=()=>{if(currentChapter()){location.hash='player';showCurrent()}else openChapter(1)};
+$('homeLibrary').onclick=()=>{location.hash='library'};
+$('homeList').onclick=()=>{location.hash='mytehillim'};
+$('miniOpen').onclick=()=>{location.hash='player'};
 $('favoriteCurrent').onclick=()=>{
- const ch=currentChapter();if(!ch){say('Choose a chapter first.');return}
- if(favorites.includes(ch)){favorites=favorites.filter(x=>x!==ch);$('favoriteCurrent').textContent='☆ Save current chapter'}
- else{favorites.push(ch);favorites.sort((a,b)=>a-b);$('favoriteCurrent').textContent='★ Saved to favorites'}
- saveFavorites();say('Favorites updated.');
+ const ch=currentChapter();if(!ch){say('Choose a kapitel first.');return}
+ const had=favorites.includes(ch);
+ if(had)favorites=favorites.filter(x=>x!==ch);else{favorites.push(ch);favorites.sort((a,b)=>a-b)}
+ saveFavorites();renderCurrent();say(had?'Removed from your saved kapitlach.':'Saved. You’ll find it on the Home screen.');
 };
 $('shareCurrent').onclick=async()=>{
- const ch=currentChapter();if(!ch){say('Choose a chapter first.');return}
+ const ch=currentChapter();if(!ch){say('Choose a kapitel first.');return}
  const url=location.origin+location.pathname+'?chapter='+ch;
  const text='Tehillim — Kapitel '+ch+' '+url;
- try{if(navigator.share)await navigator.share({title:'Tehillim — Kapitel '+ch,text,url});else if(navigator.clipboard){await navigator.clipboard.writeText(text);say('Chapter link copied.')}else say(text)}catch(e){}
+ try{if(navigator.share)await navigator.share({title:'Tehillim — Kapitel '+ch,text,url});else if(navigator.clipboard){await navigator.clipboard.writeText(text);say('Link copied.')}else say(text)}catch(e){}
 };
 $('chapterSearch').addEventListener('input',()=>{
- const q=$('chapterSearch').value.trim();
- [...$('chapterGrid').children].forEach((b,i)=>{const n=String(i+1);b.classList.toggle('filtered-out',!!q&&!n.includes(q))});
+ const q=$('chapterSearch').value.trim();let found=0;
+ document.querySelectorAll('.chapter').forEach((b,i)=>{const hide=!!q&&!String(i+1).startsWith(q);b.classList.toggle('hidden',hide);if(!hide)found++});
+ document.querySelectorAll('.book').forEach(s=>s.classList.toggle('hidden',!s.querySelector('.chapter:not(.hidden)')));
+ $('noChapter').classList.toggle('hidden',found>0);
 });
-$('textSize').oninput=()=>{
- const n=Number($('textSize').value);$('verseHeb').style.fontSize=n+'px';$('textSizeLabel').textContent=n+'px';
- try{localStorage.setItem('tehillim_v3_textsize',String(n))}catch(e){}
-};
-try{const n=Number(localStorage.getItem('tehillim_v3_textsize'));if(n>=20&&n<=42){$('textSize').value=n;$('verseHeb').style.fontSize=n+'px';$('textSizeLabel').textContent=n+'px'}}catch(e){}
+$('chapterSearch').addEventListener('keydown',e=>{const n=Number($('chapterSearch').value);if(e.key==='Enter'&&!picking&&Number.isInteger(n)&&n>=1&&n<=150)openChapter(n)});
+function setTextSize(n){document.documentElement.style.setProperty('--heb-size',n+'px');$('textSize').value=n;$('textSizeLabel').textContent=n}
+$('textSize').oninput=()=>{const n=Number($('textSize').value);setTextSize(n);try{localStorage.setItem('tehillim_v3_textsize',String(n))}catch(e){}};
+try{const n=Number(localStorage.getItem('tehillim_v3_textsize'));if(n>=20&&n<=42)setTextSize(n)}catch(e){}
+function setLook(v){if(v)document.documentElement.dataset.look=v;else delete document.documentElement.dataset.look;$('look').value=v}
+$('look').onchange=()=>{setLook($('look').value);try{localStorage.setItem('tehillim_v4_look',$('look').value)}catch(e){}};
+try{const v=localStorage.getItem('tehillim_v4_look');if(v==='light'||v==='dark')setLook(v)}catch(e){}
+function setView(v){view=v;$('view').innerHTML=ICON[v==='page'?'one':'page'];$('view').setAttribute('aria-label',v==='page'?'Show one pasuk at a time':'Show the full page')}
+$('view').onclick=()=>{setView(view==='page'?'one':'page');try{localStorage.setItem('tehillim_v4_view',view)}catch(e){}renderCurrent()};
+try{setView(localStorage.getItem('tehillim_v4_view')==='one'?'one':'page')}catch(e){setView('page')}
+$('settings').onclick=()=>$('sheet').showModal();
+$('closeSheet').onclick=()=>$('sheet').close();
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
 $('sleepTimer').onchange=()=>{
  if(sleepHandle)clearTimeout(sleepHandle);sleepHandle=null;
  const mins=Number($('sleepTimer').value);
  if(mins>0){sleepHandle=setTimeout(()=>{stopPlayback();say('Sleep timer finished. Playback stopped.');$('sleepTimer').value='0'},mins*60*1000);say('Sleep timer set for '+mins+' minutes.')}
  else say('Sleep timer off.');
 };
-const originalRenderCurrent=renderCurrent;
-renderCurrent=function(){originalRenderCurrent();const ch=currentChapter();$('favoriteCurrent').textContent=ch&&favorites.includes(ch)?'★ Saved to favorites':'☆ Save current chapter'};
-renderFavorites();updateHome();
+// Each screen has its own address, so the phone's Back button works.
+const SCREENS=['home','library','mytehillim','player'];let cameFrom='home';
+function showScreen(){
+ const name=SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):'home',old=document.body.dataset.screen;
+ if(old!==name&&old!=='player')cameFrom=old;
+ if(picking&&name!=='library')setPicking(false);
+ if($('sheet').open)$('sheet').close();
+ document.body.dataset.screen=name;SCREENS.forEach(s=>{$(s).hidden=s!==name});
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash==='#'+name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(name==='mytehillim')renderQueue();
+ showMini();scrollTo({top:0});if(name==='player')keepInView();
+}
+$('back').onclick=()=>{location.hash=cameFrom};
+addEventListener('hashchange',showScreen);
+setPlayButton('play');loadState();renderGrid();renderQueue();updateLabels();renderFavorites();renderCurrent();
 const queryChapter=new URLSearchParams(location.search).get('chapter');
 if(/^\d+$/.test(queryChapter||'')&&Number(queryChapter)>=1&&Number(queryChapter)<=150){
  // A shared link opens its chapter. The rest of the saved queue stays as it was.
@@ -343,6 +553,7 @@ if(/^\d+$/.test(queryChapter||'')&&Number(queryChapter)>=1&&Number(queryChapter)
  // Drop the link's chapter from the address so a refresh does not jump back to it.
  history.replaceState(null,'',location.pathname);location.hash='player';
 }
-showCurrent();
+showScreen();
+showCurrent().then(()=>{if(!queue.length)getChapter(1,$('language').value).then(a=>{firstWords[$('language').value]=a[0];updateHome()}).catch(()=>{})});
 </script>
 </body></html>

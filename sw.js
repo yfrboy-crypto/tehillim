@@ -1,7 +1,7 @@
 // Pages come from the network when it is reachable, so updates show on the next visit.
 // The saved copy is used offline, or when the network takes more than four seconds.
-const CACHE='tehillim-shell-v4';
-const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon.svg'];
+const CACHE='tehillim-shell-v5';
+const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./fonts/frank-ruhl-hebrew.woff2','./fonts/frank-ruhl-latin.woff2'];
 self.addEventListener('install',e=>{
  self.skipWaiting();
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));

@@ -7,7 +7,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 // The service worker that existing visitors already have installed.
 const OLD_WORKER = `const CACHE='tehillim-shell-v3';
 const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon.svg'];
@@ -59,7 +59,7 @@ function standIns() {
 }
 
 const shown = page => page.evaluate(() => ({
-  now: document.querySelector('#now').textContent,
+  now: document.querySelector('#title').textContent + ' ' + document.querySelector('#now').textContent,
   verse: document.querySelector(document.querySelector('#language').value === 'he' ? '#verseHeb' : '#verseEn').textContent
 }));
 const saved = (queue, qIndex = 0, verseIndex = 0) => JSON.stringify({ queue, qIndex, verseIndex, language: 'en', speed: 1, extraPause: 0 });
@@ -78,6 +78,7 @@ const checks = {
     await page.waitForTimeout(300);
     const s = await shown(page);
     assert.match(s.now, /^Kapitel 100 /);
+    assert.ok(await page.locator('.pasuk').first().isVisible(), 'the chapter itself is on screen');
     assert.equal(s.verse, 'C100 V1');
   },
   async 'shared link opens that chapter and keeps the saved queue'(open) {
@@ -93,7 +94,7 @@ const checks = {
     assert.equal((await shown(page)).verse, 'C6 V2');
   },
   async 'Next moves to the next chapter and stops at the end of the queue'(open) {
-    const page = await open('', saved([5, 6]));
+    const page = await open('#player', saved([5, 6]));
     await page.waitForTimeout(200);
     const seen = [];
     for (let i = 0; i < 8; i++) {
@@ -104,23 +105,24 @@ const checks = {
     assert.deepEqual(seen, ['C5 V2', 'C5 V3', 'C6 V1', 'C6 V2', 'C6 V3', 'C6 V3', 'C6 V3', 'C6 V3']);
   },
   async 'the whole queue is read once, in order'(open) {
-    const page = await open('', saved([5, 6]));
+    const page = await open('#mytehillim', saved([5, 6]));
     await page.click('#playQueue');
     await page.waitForFunction(() => document.querySelector('#message').textContent === 'Queue complete.', null, { timeout: 8000 });
     assert.deepEqual(await page.evaluate(() => spoken), ['C5 V1', 'C5 V2', 'C5 V3', 'C6 V1', 'C6 V2', 'C6 V3']);
   },
   async 'pressing Play queue twice does not start two readers'(open) {
-    const page = await open('', saved([5, 6]));
-    await page.evaluate(() => { speakMs = 150; });
+    const page = await open('#mytehillim', saved([5, 6]));
+    await page.evaluate(() => { speakMs = 400; });
     await page.click('#playQueue');
     await page.waitForTimeout(60);
+    await page.evaluate(() => { location.hash = 'mytehillim'; });
     await page.click('#playQueue');
     await page.waitForFunction(() => document.querySelector('#message').textContent === 'Queue complete.', null, { timeout: 9000 });
     assert.deepEqual(await page.evaluate(() => spoken), ['C5 V1', 'C5 V1', 'C5 V2', 'C5 V3', 'C6 V1', 'C6 V2', 'C6 V3']);
     assert.equal(await page.evaluate(() => overlaps), 0, 'verses never overlap');
   },
   async 'Next works during the silent gap between verses'(open) {
-    const page = await open('', saved([5]));
+    const page = await open('#mytehillim', saved([5]));
     await page.evaluate(() => { document.querySelector('#extraPause').value = '1'; });
     await page.click('#playQueue');
     await page.waitForTimeout(300);
@@ -131,9 +133,89 @@ const checks = {
     assert.deepEqual(await page.evaluate(() => spoken), ['C5 V1', 'C5 V2', 'C5 V3'], 'and no verse is skipped');
   },
   async 'removing an earlier chapter keeps the current one'(open) {
-    const page = await open('', saved([5, 6, 7], 1));
+    const page = await open('#mytehillim', saved([5, 6, 7], 1));
     await page.locator('#queue .qchip button').first().click();
     assert.equal(await page.evaluate(() => currentChapter()), 6);
+  },
+  async 'tapping a kapitel opens the whole chapter, ready to play'(open) {
+    const page = await open('#library');
+    await page.click('[aria-label="Kapitel 42"]');
+    await page.waitForSelector('.pasuk');
+    assert.deepEqual(await page.locator('.pasuk .words').allTextContents(), ['C42 V1', 'C42 V2', 'C42 V3']);
+    assert.ok(await page.locator('#playPause').isVisible(), 'the play button is on the same screen');
+    assert.ok(!await page.locator('#chapterGrid').isVisible());
+  },
+  async 'looking around does not fill the list, but a kapitel that was played stays'(open) {
+    const page = await open('', saved([1, 2, 3], 1));
+    const list = async numbers => { for (const n of numbers) await page.evaluate(x => openChapter(x), n); return page.evaluate(() => [...queue, currentChapter()]); };
+    assert.deepEqual(await list([50, 60, 70]), [1, 2, 70, 3, 70]);
+    assert.deepEqual(await list([3]), [1, 2, 3, 3]);
+    await list([50]);
+    await page.click('#playPause');
+    await page.waitForFunction(() => spoken.length > 0);
+    assert.deepEqual(await list([60]), [1, 2, 3, 50, 60, 60]);
+  },
+  async 'the highlight follows the pasuk being read, and tapping a pasuk moves to it'(open) {
+    const page = await open('#player', saved([5]));
+    await page.evaluate(() => { speakMs = 500; });
+    const marked = () => page.locator('.pasuk[aria-current]').allTextContents();
+    await page.locator('.pasuk').nth(2).click();
+    assert.deepEqual(await marked(), ['C5 V33']);
+    assert.deepEqual(await page.evaluate(() => spoken), [], 'tapping does not start the voice by itself');
+    await page.locator('.pasuk').nth(0).click();
+    await page.click('#playPause');
+    await page.waitForFunction(() => spoken.length === 2);
+    assert.deepEqual(await marked(), ['C5 V22']);
+    await page.locator('.pasuk').nth(0).click();
+    await page.waitForFunction(() => spoken.length === 3);
+    assert.deepEqual(await page.evaluate(() => spoken), ['C5 V1', 'C5 V2', 'C5 V1']);
+    assert.equal(await page.evaluate(() => overlaps), 0);
+  },
+  async 'the page and one-pasuk views show the same pasuk, and the choice is remembered'(open) {
+    const page = await open('#player', saved([5], 0, 1));
+    await page.click('#view');
+    assert.equal(await page.locator('#verseEn').innerText(), 'C5 V2');
+    assert.ok(!await page.locator('.pasuk').first().isVisible());
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#verseEn').textContent === 'C5 V2');
+    assert.ok(await page.locator('#onePasuk').isVisible());
+  },
+  async 'several kapitlach can be picked and added in order'(open) {
+    const page = await open('#library', saved([5]));
+    await page.click('#pickSeveral');
+    for (const n of [30, 2, 90, 30]) await page.click(`[aria-label="Kapitel ${n}"]`);
+    await page.click('#addSelected');
+    assert.deepEqual(await page.evaluate(() => queue), [5, 2, 90]);
+    await page.locator('#queue').waitFor({ state: 'visible', timeout: 3000 });
+  },
+  async 'all 150 kapitlach are there, and the number search works'(open) {
+    const page = await open('#library');
+    assert.deepEqual(await page.locator('.chapter').allTextContents(), Array.from({ length: 150 }, (_, i) => String(i + 1)));
+    await page.fill('#chapterSearch', '15');
+    assert.deepEqual(await page.locator('.chapter:visible').allTextContents(), ['15', '150']);
+    await page.fill('#chapterSearch', '999');
+    assert.ok(await page.locator('#noChapter').isVisible());
+  },
+  async 'the computer voice is clearly labelled'(open) {
+    const page = await open('#player', saved([5]));
+    await page.click('#settings');
+    assert.match(await page.locator('#sheet .voice').innerText(), /computer voice/);
+  },
+  async 'the phone\'s Back button moves between screens'(open) {
+    const page = await open('#home');
+    await page.click('.tabs a[href="#library"]');
+    await page.click('[aria-label="Kapitel 7"]');
+    await page.goBack();
+    assert.ok(await page.locator('#chapterGrid').isVisible());
+  },
+  async 'nothing runs off the side of a small phone'(open) {
+    const page = await open('', saved([5, 119]));
+    await page.setViewportSize({ width: 320, height: 568 });
+    for (const screen of ['home', 'library', 'mytehillim', 'player']) {
+      await page.evaluate(name => { location.hash = name; }, screen);
+      await page.waitForTimeout(60);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), screen);
+    }
   }
 };
 
@@ -178,7 +260,7 @@ const checks = {
       delete files['/index.html'];
       await page.reload();
       // Browsers look for an updated worker shortly after the page has loaded.
-      await waitForCache(page, 'tehillim-shell-v4');
+      await waitForCache(page, 'tehillim-shell-v5');
       await page.reload();
       assert.match(await page.title(), /Tehillim/);
       await page.evaluate(() => navigator.serviceWorker.ready);
