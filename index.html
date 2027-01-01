@@ -351,10 +351,14 @@ function renderChapter(ch,lang,arr){
 }
 function keepInView(){
  if(document.body.dataset.screen!=='player')return;
- if(view!=='page'||verseIndex===0){scrollTo({top:0});return}
- const b=$('chapterText').children[verseIndex];if(!b)return;
- const r=b.getBoundingClientRect();
- if(r.top<84||r.bottom>innerHeight-170)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ const b=$('chapterText').children[verseIndex];
+ if(view!=='page'||!b){scrollTo({top:0});return}
+ // The space between the top bar and the controls, which changes with the phone and the text size.
+ const from=document.querySelector('.bar').getBoundingClientRect().height+6,to=document.querySelector('.dock').getBoundingClientRect().top-6,r=b.getBoundingClientRect(),room=to-from;
+ if(r.top>=from&&r.bottom<=to)return;
+ // Centered when it fits. A very long pasuk starts at the top instead.
+ const top=verseIndex?r.top+scrollY-from-Math.max(0,(room-r.height)/2):0;
+ scrollTo({top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 function renderCurrent(){
  const ch=currentChapter();document.querySelector('.dock').hidden=document.querySelector('.after').hidden=!ch;

@@ -208,6 +208,28 @@ const checks = {
     await page.goBack();
     assert.ok(await page.locator('#chapterGrid').isVisible());
   },
+  async 'the pasuk being read stays clear of the controls on small, large-text and sideways phones'(open) {
+    const page = await open('#player', saved([5]));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => { chapterData['5_en'] = Array.from({ length: 40 }, (_, i) => 'word '.repeat(4 + i % 9 * 3)); renderCurrent(); });
+    for (const [width, height, size] of [[390, 844, 28], [320, 568, 42], [844, 390, 28]]) {
+      await page.setViewportSize({ width, height });
+      const hidden = await page.evaluate(size => {
+        setTextSize(size);
+        const bad = [];
+        for (verseIndex = 0; verseIndex < 40; verseIndex++) {
+          say('Reading'); renderCurrent();
+          const pasuk = document.querySelector('.pasuk[aria-current]').getBoundingClientRect();
+          const top = document.querySelector('.bar').getBoundingClientRect().bottom, bottom = document.querySelector('.dock').getBoundingClientRect().top;
+          const fits = pasuk.height <= bottom - top - 12;
+          if (pasuk.top < top - 1 || (fits && pasuk.bottom > bottom + 1)) bad.push(verseIndex + 1);
+        }
+        verseIndex = 0;
+        return bad;
+      }, size);
+      assert.deepEqual(hidden, [], width + 'x' + height);
+    }
+  },
   async 'nothing runs off the side of a small phone'(open) {
     const page = await open('', saved([5, 119]));
     await page.setViewportSize({ width: 320, height: 568 });
