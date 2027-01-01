@@ -3,7 +3,9 @@
 A free, installable web app prototype for listening to Tehillim.
 
 ## Included
-- Combination dashboard home screen
+- Four screens: Home, Kapitlach, My list and the reader
+- Read the full kapitel with the current pasuk highlighted, or one pasuk at a time
+- Light and dark colors
 - Favorites stored on the phone
 - Chapter-number search
 - Share chapter link
@@ -23,6 +25,9 @@ A free, installable web app prototype for listening to Tehillim.
 - Sefaria API documentation: https://developers.sefaria.org/reference/get-v3-texts
 - Sefaria licensing guidance: https://developers.sefaria.org/docs/usage-of-our-name-and-logo
 
+## Font
+- Frank Ruhl Libre, SIL Open Font License 1.1. The license is in `fonts/LICENSE.txt`.
+
 ## Important limitations
 - Audio uses the speech voices installed on the visitor's device. It is not yet a dedicated traditional Ashkenazi or Sephardi recording.
 - Browser speech synthesis and background/screen-off playback vary by device and browser and need real-phone testing.
@@ -31,4 +36,4 @@ A free, installable web app prototype for listening to Tehillim.
 - This is a prototype, not yet a fully verified production release.
 
 ## Deploy
-Upload `index.html`, `manifest.webmanifest`, `sw.js`, `README.md`, and the `icons/` folder to the repository root. Enable GitHub Pages from `main` / root.
+Upload `index.html`, `manifest.webmanifest`, `sw.js`, `README.md`, and the `icons/` and `fonts/` folders to the repository root. Enable GitHub Pages from `main` / root.
